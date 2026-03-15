@@ -51,7 +51,6 @@ public class CameraController : MonoBehaviour
 
         _camera.farClipPlane = _posRadius;      // Sets far clip plane at the sphere center. Maybe is too long...
 
-
         UpdatePosition();
     }
 

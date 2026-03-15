@@ -95,51 +95,24 @@ public class WorldSurfaceManager : MonoBehaviour
         }
 
     }
+    
+
     /// <summary>
     /// Aligns a single quad to face the orthographic camera while preserving tangent orientation.
-    /// </summary>
-    private void AlignBillboardToCamera_x(DynamicObjectController doc, Vector3 camForward)
-    {
-        Camera cam = _cameraController.Camera;
-        Transform quad = doc.Quad;
-        Transform parent = doc.transform;
-        Transform sphere = _worldSphereController.transform;
-
-        Vector3 radialDir = (parent.position - sphere.position).normalized;
-        Vector3 billboardForward = cam.transform.forward;               // quad faces BACK toward cam
-        Quaternion billboard = Quaternion.LookRotation(billboardForward, radialDir);
-
-        Vector3 parentForward = Vector3.ProjectOnPlane(parent.forward, radialDir).normalized;
-        Vector3 refDir = Vector3.ProjectOnPlane(Vector3.forward, radialDir).normalized;
-        float rollAngle = -Vector3.SignedAngle(refDir, parentForward, radialDir);
-        Quaternion roll = Quaternion.AngleAxis(rollAngle, billboardForward);
-        quad.rotation = roll * billboard;
-
-
-        
-
-    }
-
-
-
+    /// </summary>    
     private void AlignBillboardToCamera(DynamicObjectController doc, Vector3 camForward)
     {
         Transform quad = doc.Quad;
         Transform parent = doc.transform;
-        Vector3 radialDir = (parent.position - _worldSphereController.transform.position).normalized;
+        Vector3 radial_dir = (parent.position - _worldSphereController.transform.position).normalized;
+        //Vector3 billboard_forward = camForward;
+        Vector3 billboard_forward = -radial_dir;
 
-        // Quad faces toward camera
-        Vector3 billboardForward = camForward;
-
-        // Base rotation: face camera, up = radial direction
-        Quaternion billboard = Quaternion.LookRotation(billboardForward, radialDir);
-
-        // Roll to match ship heading on tangent plane
-        Vector3 billboardUp = billboard * Vector3.up;
-        Vector3 parentForward = Vector3.ProjectOnPlane(parent.forward, radialDir).normalized;
-        float rollAngle = Vector3.SignedAngle(billboardUp, parentForward, billboardForward);
-        Quaternion roll = Quaternion.AngleAxis(rollAngle, billboardForward);
-
+        Quaternion billboard = Quaternion.LookRotation(billboard_forward, radial_dir);
+        Vector3 billboard_up = billboard * Vector3.up;
+        Vector3 parent_up = Vector3.ProjectOnPlane(parent.up, radial_dir).normalized;  // <-- was parent.forward
+        float roll_angle = Vector3.SignedAngle(billboard_up, parent_up, billboard_forward);
+        Quaternion roll = Quaternion.AngleAxis(roll_angle, billboard_forward);
         quad.rotation = roll * billboard;
     }
 
