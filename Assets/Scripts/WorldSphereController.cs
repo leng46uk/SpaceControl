@@ -106,42 +106,6 @@ public class WorldSphereController : MonoBehaviour
     }
 
 
-/*
-    public Quaternion CalculateSurfaceTangentForward_x(Transform transform, Vector3 surfaceNormal)
-    {
-        Vector3 tangent_forward = Vector3.ProjectOnPlane(transform.forward, surfaceNormal);
-
-        //  Fix instability near zero-vector
-        if (tangent_forward.sqrMagnitude < 0.001f)
-        {
-            tangent_forward = Vector3.ProjectOnPlane(transform.up, surfaceNormal);
-        }
-        tangent_forward.Normalize();
-
-        Quaternion tangent_forward_quaternion = Quaternion.LookRotation(tangent_forward, surfaceNormal);
-        //Quaternion tangent_forward_quaternion = Quaternion.LookRotation(-surfaceNormal, tangent_up);
-        return tangent_forward_quaternion;
-    }
-
-
-
-    public Quaternion CalculateSurfaceTangentForward_z(Transform transform, Vector3 surfaceNormal)
-    {
-        // forward = toward sphere center (into screen in 2D view)
-        Vector3 radial_inward = -surfaceNormal;
-
-        // up = ship heading in tangent plane
-        Vector3 tangent_up = Vector3.ProjectOnPlane(transform.up, surfaceNormal);
-
-        // Fix instability near zero-vector
-        if (tangent_up.sqrMagnitude < 0.001f)
-            tangent_up = Vector3.ProjectOnPlane(transform.right, surfaceNormal);
-
-        tangent_up.Normalize();
-        return Quaternion.LookRotation(radial_inward, tangent_up);
-    }
-*/
-
 
     public Vector3 RandomSurfacePosition()
     {

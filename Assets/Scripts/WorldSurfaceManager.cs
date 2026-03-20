@@ -16,6 +16,7 @@ public class WorldSurfaceManager : MonoBehaviour
         //Debug.Log("> WorldSurfaceManager Awake");
     }
 
+
     public void Initialize(WorldSphereController wsc, CameraController cc)
     {
         _worldSphereController = wsc;
@@ -59,18 +60,12 @@ public class WorldSurfaceManager : MonoBehaviour
         }
     }
 
+
     private void FixedUpdate()
     {
         ConstrainDynamicObjectsToWorldSurface();
     }
-
-
-    private void LateUpdate()
-    {
-        AlignBillboardsToCamera();
-    }
-
-
+    //
     public void ConstrainDynamicObjectsToWorldSurface()
     {
         foreach (var doc in _dynamicObjectsList)
@@ -80,6 +75,11 @@ public class WorldSurfaceManager : MonoBehaviour
     }
 
 
+    private void LateUpdate()
+    {
+        AlignBillboardsToCamera();
+    }
+    //
     /// <summary>
     /// Aligns all dynamic object quads to face the orthographic camera,
     /// keeping them tangent to the spherical surface.
@@ -95,8 +95,7 @@ public class WorldSurfaceManager : MonoBehaviour
         }
 
     }
-    
-
+    //
     /// <summary>
     /// Aligns a single quad to face the orthographic camera while preserving tangent orientation.
     /// </summary>    
@@ -105,7 +104,6 @@ public class WorldSurfaceManager : MonoBehaviour
         Transform quad = doc.Quad;
         Transform parent = doc.transform;
         Vector3 radial_dir = (parent.position - _worldSphereController.transform.position).normalized;
-        //Vector3 billboard_forward = camForward;
         Vector3 billboard_forward = -radial_dir;
 
         Quaternion billboard = Quaternion.LookRotation(billboard_forward, radial_dir);

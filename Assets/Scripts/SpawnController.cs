@@ -8,7 +8,6 @@ public class SpawnController : MonoBehaviour
 
     private WorldSurfaceManager _worldSurfaceManager;
     private WorldSphereController _worldSphereController;
-    //private CameraController _cameraController;     // need CameraController for to pass into spawned DynamicObjectControllers
     
     [SerializeField] private float linearSpeedMin = 0f;
     [SerializeField] private float linearSpeedMax = 2f;
@@ -23,7 +22,7 @@ public class SpawnController : MonoBehaviour
     {
         if(_asteroidPrefab == null) { Debug.LogError("SpawnController _asteroidPrefab not set !"); }
         if(_asteroidsContainer == null) { Debug.LogError("SpawnController _asteroidsContainer not set !"); }
-        //Debug.Assert(_asteroidPrefab != null, "SpawnController _asteroidPrefab not set !");
+        
     }
 
 
@@ -31,7 +30,6 @@ public class SpawnController : MonoBehaviour
     {
         _worldSurfaceManager = wsm;
         _worldSphereController = wsc;
-        //_cameraController = cc;
 
         _spawnCount = 0;
     }
@@ -49,7 +47,6 @@ public class SpawnController : MonoBehaviour
         {
             string spawn_name = batchName + "_" + i;
             DynamicObjectController asteroid = SpawnAsteroid(spawn_name);
-            //ebug.Log("> SpawnAsteroid: " + asteroid.name);
         }
 
         //Debug.Log("> Spawned " + num + " asteroids.");

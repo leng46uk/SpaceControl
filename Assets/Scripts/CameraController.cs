@@ -51,7 +51,7 @@ public class CameraController : MonoBehaviour
 
         _camera.farClipPlane = _posRadius;      // Sets far clip plane at the sphere center. Maybe is too long...
 
-        UpdatePosition();
+        UpdatePosition_followTarget();
     }
 
 
@@ -98,8 +98,8 @@ public class CameraController : MonoBehaviour
     {
         //if (target == null) return;
         //UpdateZoom();
-        UpdatePosition();
-        UpdateRotation();
+        UpdatePosition_followTarget();
+        UpdateRotation_followTarget();
     }
 
 
@@ -112,12 +112,11 @@ public class CameraController : MonoBehaviour
 
 
     #region Position
-    void UpdatePosition()
+    void UpdatePosition_followTarget()
     {
         if (!Application.isPlaying)
         {
-            //Debug.Log("> CC et UpdatePosition  _followTarget: " + _followTarget.name + ", _lookTarget: " + _lookTarget.name);
-            //_lookTarget = 
+            Debug.Log("> CC et UpdatePosition  _followTarget: " + _followTarget.name + ", _lookTarget: " + _lookTarget.name);
             if(_lookTarget == null)
             {
                 _lookTarget = GameObject.Find("WorldSphere").transform;
@@ -128,17 +127,9 @@ public class CameraController : MonoBehaviour
             Debug.LogError("> CC rt UpdatePosition _posRadius null !");
         }
 
-        if(Application.isPlaying)
-        {
-            //Debug.Log("> CC rt UpdatePosition _followTarget: " + _followTarget.name + ", _lookTarget: " + _lookTarget.name);
-            //Debug.Log("> CC rt UpdatePosition _lookTarget: " + _lookTarget.name);
-            //Debug.Log("> CC rt UpdatePosition _followTarget: " + _followTarget.name);
-        }
 
         Vector3 target_normal = (_followTarget.position - _lookTarget.position).normalized;
         Vector3 pos = _lookTarget.position + (target_normal * _posRadius );
-        
-        //Debug.Log("CC UpdatePosition followTarget.position: " + _followTarget.position + ", target_normal: " + target_normal + "  >  pos: " + pos);
         _camera.transform.position = pos;
 
     }
@@ -146,30 +137,11 @@ public class CameraController : MonoBehaviour
 
 
     #region Rotation
-    void UpdateRotation()
+    void UpdateRotation_followTarget()
     {
-        /*
-        Vector3 look_point = _lookTarget.position;
-        Vector3 forward = (look_point - transform.position).normalized;
-
-        Vector3 up = Vector3.up;
-        //
-        if (_useFollowTargetUp == false)
-            up = _lookTarget.up;
-        //
-        if (_useFollowTargetUp == true && _followTarget != null)
-            // !!! ?
-            up = _followTarget.up;
-            // !!! problably is wrong !!!
-        //
-        Quaternion rot = Quaternion.LookRotation(forward, up);
-        transform.rotation = rot;
-*/
-
-    Vector3 center = _lookTarget.position;
-    Vector3 up = transform.up;
-    transform.LookAt(center, up);
-    
+        Vector3 center = _lookTarget.position;
+        Vector3 up = transform.up;
+        transform.LookAt(center, up);    
     }
     #endregion
 

@@ -9,6 +9,7 @@ public class GameController : MonoBehaviour
     [SerializeField] private WorldSphereController _worldSphereController;
     [SerializeField] private SpawnController _spawnController;
     [SerializeField] private CameraController _cameraController;
+    [SerializeField] private InputController _inputController;
     [SerializeField] private DynamicObjectController _playerShip;
     [SerializeField] private Vector3 _gravity;
     
@@ -27,7 +28,10 @@ public class GameController : MonoBehaviour
         Instance = this;
         if(_worldSurfaceManager == null) { Debug.LogError("WorldSurfaceManager not set."); }
         if(_worldSphereController == null) { Debug.LogError("WorldSphereController not set."); }
+        if(_inputController == null) { Debug.LogError("InputController not set."); }
+        if(_playerShip == null) { Debug.LogError("PlayerShip not set."); }
         if(_spawnController == null) { Debug.LogError("SpawnController not set."); }
+
     }
 
 
@@ -67,13 +71,27 @@ public class GameController : MonoBehaviour
         _spawnController.SpawnAsteroids(numAsteroids);
 
 
+        if (_playerShip)
+        {
+            ShipController sc = _playerShip.GetComponent<ShipController>();
+            if(sc == null)
+            {
+                Debug.LogError("GameController Start _playerShip  missing ShipController !");
+            }
+            else
+            {
+                _inputController.SetShip(sc);
+            }
+
+
+        }
+
     }
 
 
     void Update()
     { 
     }
-
 
 
     // --temp hack for getting dev objects in editor scene
@@ -107,6 +125,13 @@ public class GameController : MonoBehaviour
     {
         //Debug.Log("GameController HandleRadiusChanged: " + newRadius);
         _cameraController.SetWorldSurfaceRadius(newRadius);
+
+        // !! temp dev hack
+        //
+        Transform ships_container = GameObject.Find("Ships").transform;
+        ships_container.position = new Vector3(ships_container.position.x, ships_container.position.y, -newRadius);
+        //
+        // !!
     }
     #endif
     //
