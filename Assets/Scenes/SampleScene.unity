@@ -243,7 +243,7 @@ MonoBehaviour:
   _inputController: {fileID: 680373703}
   _playerShip: {fileID: 912263880325605161}
   _gravity: {x: 0, y: 0, z: -10}
-  numAsteroids: 10
+  numAsteroids: 100
 --- !u!1 &129190695
 GameObject:
   m_ObjectHideFlags: 0
@@ -605,10 +605,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 112
+  far clip plane: 204
   field of view: 60
   orthographic: 1
-  orthographic size: 16
+  orthographic size: 20
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -633,7 +633,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.16517402, y: 52.175556, z: -99.10441}
+  m_LocalPosition: {x: 3.2, y: 5.5, z: -203.76437}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -697,6 +697,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
   _followTarget: {fileID: 7845361111591496277}
   _lookTarget: {fileID: 1029071566}
+  _posRadiusSurfaceOffset: 100
   _sizeMin: 2
   _sizeMax: 20
   _camera: {fileID: 330585545}
@@ -1866,7 +1867,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 204, y: 204, z: 204}
+  m_LocalScale: {x: 208, y: 208, z: 208}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1459268309}
@@ -1883,7 +1884,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 698486441cf3c1803b9670e733db19e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldSphereController
-  _radius: 102
+  _radius: 104
 --- !u!1 &1077537234
 GameObject:
   m_ObjectHideFlags: 0
@@ -2334,7 +2335,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7909382069977033127, guid: 579e42fc1d3871f72a5c8d3629802e2d, type: 3}
       propertyPath: _turnRate
-      value: 2000
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: 7909382069977033127, guid: 579e42fc1d3871f72a5c8d3629802e2d, type: 3}
       propertyPath: _thrustForce_back
@@ -2452,8 +2453,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1740809241}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 48.7, z: -102}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -104}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4241,10 +4242,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07383d6b783027cda9480e0b6efc1f4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipController
-  _thrustForce_forward: 200
-  _thrustForce_back: 100
-  _thrustForce_sides: 100
-  _turnRate: 2000
+  _thrustForce_forward: 100
+  _thrustForce_back: 40
+  _thrustForce_sides: 40
+  _turnRate: 100
 --- !u!4 &7893903914149212314
 Transform:
   m_ObjectHideFlags: 0

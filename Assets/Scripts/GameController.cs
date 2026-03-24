@@ -124,14 +124,17 @@ public class GameController : MonoBehaviour
     private void HandleRadiusChanged(float newRadius)
     {
         //Debug.Log("GameController HandleRadiusChanged: " + newRadius);
-        _cameraController.SetWorldSurfaceRadius(newRadius);
+        
 
         // !! temp dev hack
         //
         Transform ships_container = GameObject.Find("Ships").transform;
         ships_container.position = new Vector3(ships_container.position.x, ships_container.position.y, -newRadius);
+        
         //
         // !!
+
+        _cameraController.SetWorldSurfaceRadius(newRadius);
     }
     #endif
     //

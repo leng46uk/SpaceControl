@@ -37,10 +37,10 @@ public class WorldSurfaceManager : MonoBehaviour
     //
     public void RegisterDynamicObjects(IEnumerable<DynamicObjectController> docs)
     {
-        foreach (var doc in docs)
-        {
+        //foreach (var doc in docs)
+        //{
         _dynamicObjectsList.AddRange(docs);
-        }
+        //}
         //Debug.Log("WorldSurfaceManager RegisteredDynamicObjects: " + docs.Count() );
     }
 
@@ -68,10 +68,37 @@ public class WorldSurfaceManager : MonoBehaviour
     //
     public void ConstrainDynamicObjectsToWorldSurface()
     {
-        foreach (var doc in _dynamicObjectsList)
+        foreach (DynamicObjectController doc in _dynamicObjectsList)
         {
-            doc.ConstrainToWorldSurface();
+            //doc.ConstrainToWorldSurface();
+            ConstrainToWorldSurface(doc);
         }
+    }
+
+     public void ConstrainToWorldSurface(DynamicObjectController doc)
+    {
+        Vector3 pos = doc.transform.position;
+        Rigidbody rb = doc.Rigidbody;
+
+        Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(pos);
+        
+        Vector3 surface_pos = _worldSphereController.CalcPositionProjectedToSurface_surfaceNormal(surface_normal);
+        //_rigidbody.position = surface_pos;
+        rb.position = surface_pos;
+
+        Vector3 vel_tangential = Vector3.ProjectOnPlane(rb.linearVelocity, surface_normal);
+        rb.linearVelocity = vel_tangential;
+
+        // Rotation -- re-align to surface but PRESERVE current heading
+        Vector3 current_up = rb.rotation * Vector3.up;
+        Vector3 tangent_up = Vector3.ProjectOnPlane(current_up, surface_normal).normalized;
+        if (tangent_up.sqrMagnitude < 0.001f)
+        {
+            tangent_up = Vector3.ProjectOnPlane(rb.rotation * Vector3.right, surface_normal).normalized;
+        }
+
+        rb.rotation = Quaternion.LookRotation(surface_normal, tangent_up);
+
     }
 
 

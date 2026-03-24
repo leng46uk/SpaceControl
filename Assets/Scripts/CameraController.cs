@@ -8,7 +8,8 @@ public class CameraController : MonoBehaviour
     [SerializeField]
     private Transform _lookTarget;   // WorldSphere transform; runtime get from gameController. Editor time hard get component..
 
-    private float _posRadiusSurfaceOffset = 10f;
+    [SerializeField]
+    private float _posRadiusSurfaceOffset = 100f;
     private float _posRadius;     // Radius of camera pos from _lookTarget  >> get surface radius and add an offset...
 
     //private bool _useFollowTargetUp = false;               // 
@@ -51,7 +52,8 @@ public class CameraController : MonoBehaviour
 
         _camera.farClipPlane = _posRadius;      // Sets far clip plane at the sphere center. Maybe is too long...
 
-        UpdatePosition_followTarget();
+        UpdateFollowTarget();
+
     }
 
 
@@ -98,8 +100,14 @@ public class CameraController : MonoBehaviour
     {
         //if (target == null) return;
         //UpdateZoom();
-        UpdatePosition_followTarget();
-        UpdateRotation_followTarget();
+        //UpdatePosition_followTarget();
+        //UpdateRotation_followTarget();
+
+        if(_followTarget)
+        {
+            UpdateFollowTarget();
+        }
+        
     }
 
 
@@ -111,12 +119,18 @@ public class CameraController : MonoBehaviour
     #endregion
 
 
-    #region Position
+    private void UpdateFollowTarget()
+    {
+        UpdatePosition_followTarget();
+        UpdateRotation_followTarget();
+    }
+    
+
     void UpdatePosition_followTarget()
     {
         if (!Application.isPlaying)
         {
-            Debug.Log("> CC et UpdatePosition  _followTarget: " + _followTarget.name + ", _lookTarget: " + _lookTarget.name);
+            //Debug.Log("> CC et UpdatePosition  _followTarget: " + _followTarget.name + ", _lookTarget: " + _lookTarget.name);
             if(_lookTarget == null)
             {
                 _lookTarget = GameObject.Find("WorldSphere").transform;
@@ -127,23 +141,21 @@ public class CameraController : MonoBehaviour
             Debug.LogError("> CC rt UpdatePosition _posRadius null !");
         }
 
-
         Vector3 target_normal = (_followTarget.position - _lookTarget.position).normalized;
         Vector3 pos = _lookTarget.position + (target_normal * _posRadius );
         _camera.transform.position = pos;
 
     }
-    #endregion
+    
+    
 
-
-    #region Rotation
     void UpdateRotation_followTarget()
     {
         Vector3 center = _lookTarget.position;
         Vector3 up = transform.up;
         transform.LookAt(center, up);    
     }
-    #endregion
+    
 
 
 

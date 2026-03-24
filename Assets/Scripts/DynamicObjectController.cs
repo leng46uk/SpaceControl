@@ -215,20 +215,8 @@ public class DynamicObjectController : MonoBehaviour
     }
 
 
-    public void ConstrainToWorldSurface_x()
-    {
-        Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
-        Vector3 surface_pos = _worldSphereController.CalcPositionProjectedToSurface_surfaceNormal(surface_normal);
-        _rigidbody.position = surface_pos;
-
-        Vector3 vel_tangential = Vector3.ProjectOnPlane(_rigidbody.linearVelocity, surface_normal);
-        _rigidbody.linearVelocity = vel_tangential;
-
-        Quaternion surface_tangent_forward = _worldSphereController.CalculateSurfaceTangentForward(transform, surface_normal);
-        _rigidbody.rotation = surface_tangent_forward;
-    }
-
-
+/*
+!!!! moved to world surface manager
     public void ConstrainToWorldSurface()
     {
         Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
@@ -242,7 +230,7 @@ public class DynamicObjectController : MonoBehaviour
         _rigidbody.linearVelocity = vel_tangential;
 
         // Angular velocity -- kill it, rotation is driven manually
-        _rigidbody.angularVelocity = Vector3.zero;
+        //_rigidbody.angularVelocity = Vector3.zero;
 
         // Rotation -- re-align to surface but PRESERVE current heading
         Vector3 current_up = _rigidbody.rotation * Vector3.up;
@@ -251,7 +239,7 @@ public class DynamicObjectController : MonoBehaviour
             tangent_up = Vector3.ProjectOnPlane(_rigidbody.rotation * Vector3.right, surface_normal).normalized;
         _rigidbody.rotation = Quaternion.LookRotation(surface_normal, tangent_up);
     }
-
+*/
 
 }
 

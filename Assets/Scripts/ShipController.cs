@@ -47,7 +47,7 @@ public class ShipController : MonoBehaviour
 
     public void ThrustForward()
     {
-        Debug.Log("ShipController " + name + " ThrustForward");
+        //Debug.Log("ShipController " + name + " ThrustForward");
 
         Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
 
@@ -58,7 +58,7 @@ public class ShipController : MonoBehaviour
     //
     public void ThrustBack()
     {
-        Debug.Log("ShipController " + name + " ThrustBack");
+        //Debug.Log("ShipController " + name + " ThrustBack");
 
         Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
 
@@ -69,24 +69,24 @@ public class ShipController : MonoBehaviour
     //
     public void ThrustLeft()
     {
-        Debug.Log("ShipController " + name + " ThrustLeft");
-
-        Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
-
-        Vector3 dir = Vector3.ProjectOnPlane(transform.right, surface_normal).normalized;
-        Vector3 force = dir * _thrustForce_sides;
-        _doc.Rigidbody.AddForce(-force, ForceMode.Force);
-    }
-    //
-    public void ThrustRight()
-    {
-        Debug.Log("ShipController " + name + " ThrustRight");
+        //Debug.Log("ShipController " + name + " ThrustLeft");
 
         Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
 
         Vector3 dir = Vector3.ProjectOnPlane(transform.right, surface_normal).normalized;
         Vector3 force = dir * _thrustForce_sides;
         _doc.Rigidbody.AddForce(force, ForceMode.Force);
+    }
+    //
+    public void ThrustRight()
+    {
+        //Debug.Log("ShipController " + name + " ThrustRight");
+
+        Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
+
+        Vector3 dir = Vector3.ProjectOnPlane(transform.right, surface_normal).normalized;
+        Vector3 force = dir * _thrustForce_sides;
+        _doc.Rigidbody.AddForce(-force, ForceMode.Force);
     }
     //
     public void TurnClockwise()
@@ -110,7 +110,7 @@ public class ShipController : MonoBehaviour
 
     public void TurnWiddershins()
     {
-        Debug.Log("ShipController " + name + " TurnWiddershins");
+        //Debug.Log("ShipController " + name + " TurnWiddershins");
 
         Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
 
@@ -120,12 +120,11 @@ public class ShipController : MonoBehaviour
         // Rotate current heading (transform.up) around surface normal
         Vector3 new_up      = turn_rot * transform.up;
 
-         Debug.Log("TurnWiddershins -- before: " + transform.up + "  after: " + new_up);
+         //Debug.Log("TurnWiddershins -- before: " + transform.up + "  after: " + new_up);
 
         _doc.Rigidbody.angularVelocity = Vector3.zero;
         _doc.Rigidbody.MoveRotation(Quaternion.LookRotation(transform.forward, new_up));
 
-        
     }
     
     public void FirePrimary()
@@ -133,7 +132,7 @@ public class ShipController : MonoBehaviour
         Debug.Log("ShipController " + name + " FirePrimary");
     }
 
-     public void FireSecondary()
+    public void FireSecondary()
     {
         Debug.Log("ShipController " + name + " FireSecondary");
     }
