@@ -5,9 +5,6 @@ public class SpawnController : MonoBehaviour
 {
     [SerializeField] DynamicObjectController _asteroidPrefab;
     [SerializeField] Transform _asteroidsContainer;    // For Instansiate spawn parent container.
-
-    private WorldSurfaceManager _worldSurfaceManager;
-    private WorldSphereController _worldSphereController;
     
     [SerializeField] private float linearSpeedMin = 0f;
     [SerializeField] private float linearSpeedMax = 2f;
@@ -26,12 +23,9 @@ public class SpawnController : MonoBehaviour
     }
 
 
-    public void Initialize(WorldSurfaceManager wsm, WorldSphereController wsc)
+    public void SetSpawnCount(int val = 0)
     {
-        _worldSurfaceManager = wsm;
-        _worldSphereController = wsc;
-
-        _spawnCount = 0;
+        _spawnCount = val;
     }
  
 
@@ -55,34 +49,46 @@ public class SpawnController : MonoBehaviour
 
     public DynamicObjectController SpawnAsteroid(string spawnName = null)
     {    
-        Vector3 pos = _worldSphereController.RandomSurfacePosition();
+        Vector3 pos = WorldSphereController.Instance.RandomSurfacePosition();
+        //Debug.Log("SpawnAsteroids: " + spawnName + ", pos: " + pos);
         DynamicObjectController asteroid = SpawnAsteroid(pos, spawnName);
         return asteroid;
     }
     //
     public DynamicObjectController SpawnAsteroid(Vector3 pos, string spawnName = null, bool randomLinVel = true, bool randomAngVel = true)
     {    
-        if(spawnName == null) spawnName = "asteroid_" + _spawnCount;
+        if(spawnName == null)
+        {
+            spawnName = "asteroid_" + _spawnCount;
+        }
         //Debug.Log("> SpawnAsteroid: " + spawnName);
-        if(pos == null) pos = _worldSphereController.RandomSurfacePosition();
 
-        Quaternion rotation = Quaternion.LookRotation(
-            Vector3.Cross(Random.onUnitSphere, 
-            (pos - _worldSphereController.transform.position).normalized),
-            (pos - _worldSphereController.transform.position).normalized
+        if(pos == null)
+        {
+            pos = WorldSphereController.Instance.RandomSurfacePosition();
+        }
+        //Debug.Log("SpawnAsteroid: " + spawnName + ", pos: " + pos);
+
+
+        Vector3 surface_normal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
+        Vector3 random_tangent = Vector3.Cross(Random.onUnitSphere, surface_normal).normalized;
+
+        Quaternion rot = Quaternion.LookRotation(
+            surface_normal,  // forward = normal
+            random_tangent   // up = random tangent heading
         );
 
-        DynamicObjectController asteroid = Instantiate(_asteroidPrefab, pos, rotation, _asteroidsContainer);
-        asteroid.name = spawnName;
-        asteroid.Initialize(_worldSphereController);
+        DynamicObjectController asteroid_doc = Instantiate(_asteroidPrefab, pos, rot, _asteroidsContainer);
+        asteroid_doc.name = spawnName;
+        //asteroid_doc.Initialize(_worldSphereController);
 
-        if(randomLinVel == true) SetRandomVelocityLinear(asteroid);
-        if(randomAngVel == true) SetRandomVelocityAngular(asteroid);
+        if(randomLinVel == true) SetRandomVelocityLinear(asteroid_doc);
+        if(randomAngVel == true) SetRandomVelocityAngular(asteroid_doc);
 
-        _worldSurfaceManager.RegisterDynamicObject(asteroid);
+        WorldSurfaceManager.Instance.Register(asteroid_doc);
         _spawnCount += 1;
         
-        return asteroid;
+        return asteroid_doc;
     }
 
 

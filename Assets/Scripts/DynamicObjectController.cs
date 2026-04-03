@@ -9,16 +9,15 @@ using UnityEditor;
 //[RequireComponent(typeof(BoxCollider))]
 public class DynamicObjectController : MonoBehaviour
 {
-    private static WorldSphereController _worldSphereController;
-
+ 
     // --- Globals ---
     public const float PixelsPerUnit = 100f;  // PascalCase for constants
-    public const float ColliderSize_z = 4f;
+    public const float ColliderSize_z = 2f;
 
     private const float QuadScale_z = 1.0f;     // Only affects box colliders. Spehre and capsule get from radius.
 
     // --- Per object ---
-    [SerializeField] private Vector2Int _sourceTextureDimensions; // set in editor, used in build
+    [SerializeField] private Vector2Int _sourceTextureDimensions; // Calculated in editor, used in build. Serialsised for to be visible inspector.
     [SerializeField] private float _imageScale = 1.0f;
     [SerializeField] private float _colliderScale_x = 0.8f;
     [SerializeField] private float _colliderScale_y = 0.8f;
@@ -30,15 +29,21 @@ public class DynamicObjectController : MonoBehaviour
     private Collider _collider;
     
     private Rigidbody _rigidbody;
+    public Rigidbody Rigidbody => _rigidbody;
 
     private Transform _quad;
+    public Transform Quad => _quad;
+
     private MeshRenderer _meshRend2d;
     private Transform _cube;
+    public Transform Cube => _cube;
+
     private MeshRenderer _meshRend3d;
     
-    public Rigidbody Rigidbody => _rigidbody;
-    public Transform Quad => _quad;
-    public Transform Cube => _cube;
+
+
+    private Vector3 _surfaceNormal;
+    public Vector3 SurfaceNormal => _surfaceNormal;
 
 
     public Vector3 Position
@@ -62,8 +67,9 @@ public class DynamicObjectController : MonoBehaviour
         //Debug.Log("DynamicObjectController " + name + " Awake");
 
         SetSelfCollider();
-        //_collider = GetComponent<Collider>();
+
         _rigidbody = GetComponent<Rigidbody>();
+        //Debug.Log("DOC " + name + " Awake  _rigidbody: " + _rigidbody);
 
         _quad = transform.Find("Quad");
         if (_quad == null) Debug.LogError("DynamicObjectController " + name + " _quad not found !");
@@ -76,6 +82,7 @@ public class DynamicObjectController : MonoBehaviour
 
         _meshRend3d = _cube.GetComponent<MeshRenderer>();
         if (_meshRend3d == null) Debug.LogError("DynamicObjectController " + name + " _meshRend3d not found !");
+        
     }
 
 
@@ -110,15 +117,48 @@ public class DynamicObjectController : MonoBehaviour
     }
 
 
-    //
-    #if UNITY_EDITOR
-    //
-    private void OnEnable(){
-        if (_worldSphereController == null) 
-        { 
-            _worldSphereController = FindFirstObjectByType<WorldSphereController>();
+    
+    private void OnEnable()
+    {
+        if (!Application.isPlaying)
+        {
+            //
+            #if UNITY_EDITOR
+            //
+
+            //
+            #endif
+            //
+            return;
         }
+
+        if (WorldSurfaceManager.Instance == null)
+        {
+            Debug.LogError("WorldSurfaceManager.Instance null !  cannot register DOC: " + transform.name);
+            return;
+        }
+
+        WorldSurfaceManager.Instance.Register(this);
+
+        
     }
+
+    private void OnDisable()
+    {
+        if (!Application.isPlaying) return;
+
+
+        if (WorldSurfaceManager.Instance == null) 
+        {
+            //Debug.LogError("WorldSurfaceManager.Instance null !  cannot unregister DOC: " + transform.name);
+            return;
+        }
+
+        WorldSurfaceManager.Instance.Unregister(this);
+    }
+
+
+    
     //
     private void OnValidate()
     {
@@ -153,16 +193,7 @@ public class DynamicObjectController : MonoBehaviour
         importer.GetSourceTextureWidthAndHeight(out w, out h);
         _sourceTextureDimensions = new Vector2Int(w, h);
     }
-    #endif
-    //
-
-
-    public void Initialize(WorldSphereController wsc)
-    {
-        if (_worldSphereController == null) { _worldSphereController = wsc; }
-        ApplyFitToTexture();
-    }
-
+     
 
     public void ApplyFitToTexture()
     {
@@ -215,31 +246,34 @@ public class DynamicObjectController : MonoBehaviour
     }
 
 
-/*
-!!!! moved to world surface manager
-    public void ConstrainToWorldSurface()
+   public void ConstrainToWorldSurface()
     {
-        Vector3 surface_normal = _worldSphereController.CalcSurfaceNormal(transform.position);
+        Vector3 pos = transform.position;
+        Rigidbody rb = _rigidbody;
         
-        // Position
-        Vector3 surface_pos = _worldSphereController.CalcPositionProjectedToSurface_surfaceNormal(surface_normal);
-        _rigidbody.position = surface_pos;
+        //Vector3 pos_surface_normal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
+        _surfaceNormal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
+        
+        Vector3 surface_pos = WorldSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
+        rb.position = surface_pos;
 
-        // Velocity
-        Vector3 vel_tangential = Vector3.ProjectOnPlane(_rigidbody.linearVelocity, surface_normal);
-        _rigidbody.linearVelocity = vel_tangential;
-
-        // Angular velocity -- kill it, rotation is driven manually
-        //_rigidbody.angularVelocity = Vector3.zero;
+        // Re-align linear-vel onto surface tangent plane, for to preserve energy
+        Vector3 vel_tangential = Vector3.ProjectOnPlane(rb.linearVelocity, _surfaceNormal);
+        rb.linearVelocity = vel_tangential;
 
         // Rotation -- re-align to surface but PRESERVE current heading
-        Vector3 current_up = _rigidbody.rotation * Vector3.up;
-        Vector3 tangent_up = Vector3.ProjectOnPlane(current_up, surface_normal).normalized;
+        Vector3 current_up = rb.rotation * Vector3.up;
+        Vector3 tangent_up = Vector3.ProjectOnPlane(current_up, _surfaceNormal).normalized;
+        // Fix for zero-vector
         if (tangent_up.sqrMagnitude < 0.001f)
-            tangent_up = Vector3.ProjectOnPlane(_rigidbody.rotation * Vector3.right, surface_normal).normalized;
-        _rigidbody.rotation = Quaternion.LookRotation(surface_normal, tangent_up);
+        {
+            tangent_up = Vector3.ProjectOnPlane(rb.rotation * Vector3.right, _surfaceNormal).normalized;
+        }
+
+        rb.rotation = Quaternion.LookRotation(_surfaceNormal, tangent_up);
+
+        //_surfaceNormal = pos_surface_normal;
     }
-*/
 
 }
 

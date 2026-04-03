@@ -5,6 +5,8 @@ using UnityEngine;
 [ExecuteAlways]
 public class WorldSphereController : MonoBehaviour
 {
+    public static WorldSphereController Instance { get; private set; }
+
     [SerializeField] private float _radius = 10f;
 
     public event Action<float> OnRadiusChanged;
@@ -17,9 +19,17 @@ public class WorldSphereController : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        
     }
 
-    //#if UNITY_EDITOR
+
     private void OnEnable()
     {
         if (!Application.isPlaying)
@@ -28,19 +38,14 @@ public class WorldSphereController : MonoBehaviour
             OnRadiusChanged?.Invoke(_radius);
         }
     }
-    //#endif
+
     
-
-    private void UpdateScale()
-    {
-        float diam = _radius * 2f;
-        transform.localScale = new Vector3(diam, diam, diam);
-    }
-
-
-    #if UNITY_EDITOR
     private void OnValidate()
     {
+        //
+        #if UNITY_EDITOR
+        //
+
         //_radius = Mathf.Max(0.01f, _radius);
         if (!Mathf.Approximately(_previousRadius, _radius))
         {
@@ -48,9 +53,18 @@ public class WorldSphereController : MonoBehaviour
             UpdateScale();
             OnRadiusChanged?.Invoke(_radius);
         }
+
+        //
+        #endif
+        //
     }
-    #endif
+   
   
+    private void UpdateScale()
+    {
+        float diam = _radius * 2f;
+        transform.localScale = new Vector3(diam, diam, diam);
+    }
 
 
     public float Radius => _radius;
@@ -58,14 +72,19 @@ public class WorldSphereController : MonoBehaviour
     public void SetRadius(float newRadius)
     {
         //newRadius = Mathf.Max(0.0f, val);
-        if (Mathf.Approximately(newRadius, _radius))
-            return;
+        if (Mathf.Approximately(newRadius, _radius)) return;
 
         _radius = newRadius;
         UpdateScale();
         OnRadiusChanged?.Invoke(newRadius);
     }
 
+
+    public Vector3 CalcSurfaceNormal(Vector3 worldPos)
+    {
+        Vector3 normal_dir = (worldPos - transform.position).normalized;
+        return normal_dir;
+    }
 
 
     public Vector3 CalcPositionProjectedToSurface_worldPos(Vector3 worldPos)
@@ -83,13 +102,6 @@ public class WorldSphereController : MonoBehaviour
     }
 
 
-    public Vector3 CalcSurfaceNormal(Vector3 worldPos)
-    {
-        Vector3 normal_dir = (worldPos - transform.position).normalized;
-        return normal_dir;
-    }
-
-
     public Quaternion CalculateSurfaceTangentForward(Transform transform, Vector3 surfaceNormal)
     {
         // Parent heading is transform.up -- project onto tangent plane
@@ -104,7 +116,6 @@ public class WorldSphereController : MonoBehaviour
         // forward = radial inward, up = heading
         return Quaternion.LookRotation(surfaceNormal, tangent_up);
     }
-
 
 
     public Vector3 RandomSurfacePosition()

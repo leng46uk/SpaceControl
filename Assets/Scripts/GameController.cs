@@ -3,10 +3,8 @@ using UnityEngine;
 [ExecuteAlways]
 public class GameController : MonoBehaviour
 {
-    public static GameController Instance;
-    
-    [SerializeField] private WorldSurfaceManager _worldSurfaceManager;
-    [SerializeField] private WorldSphereController _worldSphereController;
+    public static GameController Instance { get; private set; }
+
     [SerializeField] private SpawnController _spawnController;
     [SerializeField] private CameraController _cameraController;
     [SerializeField] private InputController _inputController;
@@ -17,17 +15,19 @@ public class GameController : MonoBehaviour
     public int numAsteroids = 5;
 
 
-    public WorldSurfaceManager WorldSurfaceManager => _worldSurfaceManager;
-    public WorldSphereController WorldSphereController => _worldSphereController;
-    public SpawnController SpawnController => _spawnController;
-
-
-
      private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
-        if(_worldSurfaceManager == null) { Debug.LogError("WorldSurfaceManager not set."); }
-        if(_worldSphereController == null) { Debug.LogError("WorldSphereController not set."); }
+
+        //if(_worldSurfaceManager == null) { Debug.LogError("WorldSurfaceManager not set."); }
+        //if(_worldSphereController == null) { Debug.LogError("WorldSphereController not set."); }
+        if(_cameraController == null) { Debug.LogError("CameraController not set."); }
         if(_inputController == null) { Debug.LogError("InputController not set."); }
         if(_playerShip == null) { Debug.LogError("PlayerShip not set."); }
         if(_spawnController == null) { Debug.LogError("SpawnController not set."); }
@@ -41,13 +41,11 @@ public class GameController : MonoBehaviour
         // Initialise controllers and managers
         //
 
-        _worldSurfaceManager.Initialize(_worldSphereController, _cameraController);
-        _spawnController.Initialize(_worldSurfaceManager, _worldSphereController);        
-        //Debug.Log("GameController Start _worldSphereController: " + _worldSphereController.name);
-
-        _cameraController.SetLookTarget(_worldSphereController.transform);
+        _cameraController.SetLookTarget(WorldSphereController.Instance.transform);
         _cameraController.SetFollowTarget(_playerShip.transform);
-        _cameraController.SetWorldSurfaceRadius(_worldSphereController.Radius);
+        _cameraController.SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
+
+        BillboardManager.Instance.SetCamera(_cameraController.transform);
 
         if (!Application.isPlaying)
         {
@@ -55,18 +53,10 @@ public class GameController : MonoBehaviour
         }
 
         //
-        // Settings
+        // World Scene Setup
         //
 
         Physics.gravity = new Vector3(_gravity.x, _gravity.y, _gravity.z);
-
-        //
-        // Setup dynamic objects
-        //
-
-        // !> temp fudge
-        AddDynamicObjectsInSceneToSurfaceList();       // Registers player with WorldSurfaceManager.
-        // !>
 
         _spawnController.SpawnAsteroids(numAsteroids);
 
@@ -74,16 +64,7 @@ public class GameController : MonoBehaviour
         if (_playerShip)
         {
             ShipController sc = _playerShip.GetComponent<ShipController>();
-            if(sc == null)
-            {
-                Debug.LogError("GameController Start _playerShip  missing ShipController !");
-            }
-            else
-            {
-                _inputController.SetShip(sc);
-            }
-
-
+            _inputController.SetShip(sc);
         }
 
     }
@@ -93,7 +74,7 @@ public class GameController : MonoBehaviour
     { 
     }
 
-
+/*
     // --temp hack for getting dev objects in editor scene
     private void AddDynamicObjectsInSceneToSurfaceList()
     {
@@ -101,42 +82,56 @@ public class GameController : MonoBehaviour
         Debug.Assert(found.Length > 0, "WorldSurfaceManager: No DynamicObjectController instances found.");
         if(found.Length > 0){
             //Debug.Log($"GameController: found {found.Length} dynamic objects.");
-            _worldSurfaceManager.RegisterDynamicObjects(found);
+            //WorldSurfaceManager.RegisterDynamicObjects(found);
         }
     }
     //
+*/
 
-
-    //
-    #if UNITY_EDITOR
+    
     void OnEnable()
     {
-        if (_worldSphereController != null)
-            _worldSphereController.OnRadiusChanged += HandleRadiusChanged;
+        //
+        #if UNITY_EDITOR
+        //
+            if (WorldSphereController.Instance)
+            {
+                WorldSphereController.Instance.OnRadiusChanged += HandleRadiusChanged;
+            }
+        //
+        #endif
+        //
+
     }
     //
     void OnDisable()
     {
-        if (_worldSphereController != null)
-            _worldSphereController.OnRadiusChanged -= HandleRadiusChanged;
+        #if UNITY_EDITOR
+        //
+
+        if (WorldSphereController.Instance)
+        {
+            WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged;
+        }
+        
+        //
+        #endif
     }
     //
     private void HandleRadiusChanged(float newRadius)
     {
         //Debug.Log("GameController HandleRadiusChanged: " + newRadius);
+        _cameraController.SetWorldSurfaceRadius(newRadius);
         
-
-        // !! temp dev hack
+        // !! temp hack
         //
         Transform ships_container = GameObject.Find("Ships").transform;
-        ships_container.position = new Vector3(ships_container.position.x, ships_container.position.y, -newRadius);
-        
+        Vector3 ships_container_normal = WorldSphereController.Instance.CalcSurfaceNormal(ships_container.position);
+        //ships_container.position = new Vector3(ships_container.position.x, ships_container.position.y, -newRadius);
+        Vector3 new_pos = ships_container_normal * newRadius;
         //
         // !!
-
-        _cameraController.SetWorldSurfaceRadius(newRadius);
+        
     }
-    #endif
-    //
 
 }

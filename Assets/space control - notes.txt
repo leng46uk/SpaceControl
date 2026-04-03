@@ -1,0 +1,15 @@
+
+//
+// Dev plan
+//
+
+] ShipData & ShipController
+--currently; having separate prefab for each ship for to do the editing of colliders and texture size stuff.
+--currently; movement/thrusters not use energy.
+
+//
+// IDEAS
+//
+
+] Ships
+grineer: multiple radial spines along sides of hull; auto fire laser-cannon shots when if enemy is lined up; so get cool firing sequence of like olde school ship-of-the-line broadside :D
