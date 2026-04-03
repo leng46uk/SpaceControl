@@ -241,7 +241,7 @@ MonoBehaviour:
   _inputController: {fileID: 680373703}
   _playerShip: {fileID: 912263880325605161}
   _gravity: {x: 0, y: 0, z: -10}
-  numAsteroids: 100
+  numAsteroids: 10
 --- !u!1 &129190695
 GameObject:
   m_ObjectHideFlags: 0
@@ -647,7 +647,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 204
+  far clip plane: 174
   field of view: 60
   orthographic: 1
   orthographic size: 20
@@ -674,8 +674,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.024017615, y: 0.00081707106, z: -0.000019629768, w: 0.9997112}
-  m_LocalPosition: {x: -0.3330764, y: 9.796364, z: -203.76437}
+  m_LocalRotation: {x: 0.026567468, y: 0.0009056165, z: -0.00008728759, w: 0.9996466}
+  m_LocalPosition: {x: -0.3142361, y: 9.242238, z: -173.75407}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1985,7 +1985,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 208, y: 208, z: 208}
+  m_LocalScale: {x: 148, y: 148, z: 148}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1459268309}
@@ -2002,7 +2002,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 698486441cf3c1803b9670e733db19e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldSphereController
-  _radius: 104
+  _radius: 74
 --- !u!1 &1077537234
 GameObject:
   m_ObjectHideFlags: 0
@@ -2470,7 +2470,7 @@ Transform:
   m_GameObject: {fileID: 1740809241}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -104}
+  m_LocalPosition: {x: 0, y: 0, z: -84}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4738,7 +4738,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6520296290158119718}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.17, y: 5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

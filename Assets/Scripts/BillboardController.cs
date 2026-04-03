@@ -16,7 +16,7 @@ public class BillboardController : MonoBehaviour
     private void Awake()
     {
         _quad = GetComponent<MeshRenderer>();
-
+        
         _parent = transform.parent;
         if (_parent == null)
         {

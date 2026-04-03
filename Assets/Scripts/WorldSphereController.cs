@@ -11,10 +11,13 @@ public class WorldSphereController : MonoBehaviour
 
     public event Action<float> OnRadiusChanged;
 
-
+    //
     #if UNITY_EDITOR
-    private float _previousRadius;
+    //
+        private float _previousRadius;
+    // 
     #endif
+    //
 
 
     private void Awake()
@@ -113,8 +116,7 @@ public class WorldSphereController : MonoBehaviour
 
         tangent_up.Normalize();
 
-        // forward = radial inward, up = heading
-        return Quaternion.LookRotation(surfaceNormal, tangent_up);
+        return Quaternion.LookRotation(surfaceNormal, tangent_up);  // forward = radial inward, up = heading
     }
 
 

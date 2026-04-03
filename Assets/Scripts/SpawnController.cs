@@ -69,18 +69,17 @@ public class SpawnController : MonoBehaviour
         }
         //Debug.Log("SpawnAsteroid: " + spawnName + ", pos: " + pos);
 
-
         Vector3 surface_normal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
         Vector3 random_tangent = Vector3.Cross(Random.onUnitSphere, surface_normal).normalized;
-
+        
         Quaternion rot = Quaternion.LookRotation(
             surface_normal,  // forward = normal
             random_tangent   // up = random tangent heading
         );
 
         DynamicObjectController asteroid_doc = Instantiate(_asteroidPrefab, pos, rot, _asteroidsContainer);
+
         asteroid_doc.name = spawnName;
-        //asteroid_doc.Initialize(_worldSphereController);
 
         if(randomLinVel == true) SetRandomVelocityLinear(asteroid_doc);
         if(randomAngVel == true) SetRandomVelocityAngular(asteroid_doc);

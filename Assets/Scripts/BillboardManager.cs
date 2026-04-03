@@ -27,7 +27,7 @@ public class BillboardManager : MonoBehaviour
         if (!_billboardsList.Contains(bc))
         {
             _billboardsList.Add(bc);
-            //Debug.Log("BC registered: " + bc);
+            Debug.Log("BC registered: " + bc.Parent.name);
         }
 
     }

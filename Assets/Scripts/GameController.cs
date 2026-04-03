@@ -106,29 +106,36 @@ public class GameController : MonoBehaviour
     //
     void OnDisable()
     {
+        //
         #if UNITY_EDITOR
         //
-
-        if (WorldSphereController.Instance)
-        {
-            WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged;
-        }
-        
+            if (WorldSphereController.Instance)
+            {
+                WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged;
+            }
         //
         #endif
+        //
     }
     //
     private void HandleRadiusChanged(float newRadius)
     {
-        //Debug.Log("GameController HandleRadiusChanged: " + newRadius);
+        Debug.Log("GameController HandleRadiusChanged: " + newRadius);
+        
         _cameraController.SetWorldSurfaceRadius(newRadius);
         
         // !! temp hack
         //
-        Transform ships_container = GameObject.Find("Ships").transform;
-        Vector3 ships_container_normal = WorldSphereController.Instance.CalcSurfaceNormal(ships_container.position);
-        //ships_container.position = new Vector3(ships_container.position.x, ships_container.position.y, -newRadius);
-        Vector3 new_pos = ships_container_normal * newRadius;
+        GameObject ships_container = GameObject.Find("Ships");
+        Transform sct = ships_container.transform;
+        Vector3 ships_container_normal = WorldSphereController.Instance.CalcSurfaceNormal(sct.position);
+
+        float offset = 10;
+        Vector3 new_pos = ships_container_normal * (newRadius + offset);
+
+        Debug.Log("> newRadius: " + newRadius + ", ships pos: " + sct.position + ", new pos: " + new_pos);
+
+        sct.position = new_pos;
         //
         // !!
         

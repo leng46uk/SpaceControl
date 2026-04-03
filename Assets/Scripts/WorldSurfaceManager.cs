@@ -7,8 +7,6 @@ public class WorldSurfaceManager : MonoBehaviour
 {
     public static WorldSurfaceManager Instance { get; private set; }
 
-    //[SerializeField] private CameraController _cameraController;
-    //[SerializeField] private WorldSphereController _worldSphereController;
     [SerializeField] private List<DynamicObjectController> _dynamicObjectsList;
 
 
@@ -73,9 +71,7 @@ public class WorldSurfaceManager : MonoBehaviour
     //
     public void ConstrainDynamicObjectsToWorldSurface()
     {
-        //
-        // Cull destroyed
-        //
+        // Cull destroyed objects.  
         for (int i = _dynamicObjectsList.Count - 1; i >= 0; i--)
         {
             var bc = _dynamicObjectsList[i];
@@ -86,12 +82,11 @@ public class WorldSurfaceManager : MonoBehaviour
             }
         }
         
-
         foreach (DynamicObjectController doc in _dynamicObjectsList)
         {
             doc.ConstrainToWorldSurface();      // This calculates the cached public doc.SurfaceNormal
-            //ConstrainToWorldSurface(doc);
         }
+
     }
 
 

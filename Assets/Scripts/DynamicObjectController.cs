@@ -41,7 +41,6 @@ public class DynamicObjectController : MonoBehaviour
     private MeshRenderer _meshRend3d;
     
 
-
     private Vector3 _surfaceNormal;
     public Vector3 SurfaceNormal => _surfaceNormal;
 
@@ -112,7 +111,6 @@ public class DynamicObjectController : MonoBehaviour
             return;
         }
 
-        //_collider = GetComponent<Collider>();
         Debug.LogError("DynamicObjectController " + name + " SetSelfCollider --no colliders found !");
     }
 
@@ -199,7 +197,6 @@ public class DynamicObjectController : MonoBehaviour
     {
         // Defensive cache for editor timing
         if (_collider == null) SetSelfCollider();
-        //if (_collider == null) GetComponent<Collider>();
         if (_quad == null) _quad = transform.Find("Quad");
         if (_cube == null) _cube = transform.Find("Cube");
         if (_collider == null || _quad == null || _cube == null) return;
@@ -215,7 +212,6 @@ public class DynamicObjectController : MonoBehaviour
         _quad.localScale  = new Vector3(x_unity_units, y_unity_units, QuadScale_z);
         _cube.localScale  = new Vector3(x_unity_units, y_unity_units, ColliderSize_z);
 
-        //_boxCollider.size = new Vector3( (x_unity_units * _colliderScale_x), (y_unity_units * _colliderScale_y), ColliderSize_z);
         Vector3 collider_size = new Vector3( (x_unity_units * _colliderScale_x), (y_unity_units * _colliderScale_y), ColliderSize_z);
         SetColliderSize(collider_size);
 
@@ -270,9 +266,7 @@ public class DynamicObjectController : MonoBehaviour
             tangent_up = Vector3.ProjectOnPlane(rb.rotation * Vector3.right, _surfaceNormal).normalized;
         }
 
-        rb.rotation = Quaternion.LookRotation(_surfaceNormal, tangent_up);
-
-        //_surfaceNormal = pos_surface_normal;
+        rb.rotation = Quaternion.LookRotation(-_surfaceNormal, tangent_up);
     }
 
 }
