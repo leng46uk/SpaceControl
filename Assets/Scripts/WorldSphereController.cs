@@ -33,13 +33,40 @@ public class WorldSphereController : MonoBehaviour
     }
 
 
+    private void Start()
+    {
+        if(Application.isPlaying == true) return;
+        // Editor Only
+
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+    }
+
+
     private void OnEnable()
     {
+        //
+        #if UNITY_EDITOR
+        //
+
         if (!Application.isPlaying)
         {
+            //
+            // Editor Time
+            //
             _previousRadius = _radius;
             OnRadiusChanged?.Invoke(_radius);
         }
+
+        //
+        #endif
+        //
     }
 
     

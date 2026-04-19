@@ -7,7 +7,7 @@ public class WeaponData : ScriptableObject
 
     public float ShotSpeed = 50f;
     // ! Not keep mount pos and dir here > is held on the weapon transform.
-    public float ShotEnergy = 1;
+    public float ShotEnergy = 1;        // Energy required to fire.
     [Tooltip("-1 DOES NOT RELOAD")] public float ReloadDuration = 5f;          //
     public float ReloadEnergy = 5f;     // Energy for each reload TOTAL. NOT energy-per-time during reload --this is calculated.
 

@@ -1,5 +1,4 @@
 using UnityEngine;
-
 using System.Collections.Generic;
 
 public class BillboardManager : MonoBehaviour
@@ -10,9 +9,9 @@ public class BillboardManager : MonoBehaviour
 
     private Transform _camera;
 
-    public void SetCamera(Transform val)
+    public void SetCamera(Transform cam)
     {
-        _camera = val;
+        _camera = cam;
     }
 
 
@@ -27,11 +26,11 @@ public class BillboardManager : MonoBehaviour
         if (!_billboardsList.Contains(bc))
         {
             _billboardsList.Add(bc);
-            Debug.Log("BC registered: " + bc.Parent.name);
+            //Debug.Log("BC registered: " + bc.Parent.name);
         }
 
     }
-
+    //
     public void Unregister(BillboardController bc)
     {
         if (_billboardsList.Contains(bc))
@@ -53,8 +52,6 @@ public class BillboardManager : MonoBehaviour
     /// </summary>
     public void AlignBillboardsToCamera()
     {
-        //Camera cam = _cameraController.Camera; 
-        //Vector3 cam_forward = cam.transform.forward; 
         if(_camera == null)
         {
             Debug.LogError("BillboardManager AlignBillboardsToCamera  --_camera null !");
@@ -64,6 +61,7 @@ public class BillboardManager : MonoBehaviour
         //
         // Cull destroyed
         //
+
         for (int i = _billboardsList.Count - 1; i >= 0; i--)
         {
             var bc = _billboardsList[i];

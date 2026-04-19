@@ -16,7 +16,7 @@ MonoBehaviour:
   ThrustBack: 40
   ThrustSides: 40
   TurnRate: 100
-  EnergyMax: 1000
-  EnergyRechargeRate: 10
+  EnergyStart: 100
+  EnergyMax: 100
+  EnergyRechargeRate: 1
   PhysicsMass: 1
-  TextureNameShip: ship_texture_01

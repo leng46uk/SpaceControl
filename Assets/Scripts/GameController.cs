@@ -5,28 +5,28 @@ public class GameController : MonoBehaviour
 {
     public static GameController Instance { get; private set; }
 
-    [SerializeField] private SpawnController _spawnController;
     [SerializeField] private CameraController _cameraController;
     [SerializeField] private InputController _inputController;
     [SerializeField] private DynamicObjectController _playerShip;
-    [SerializeField] private Vector3 _gravity;
+    [SerializeField] private SpawnController _spawnController;
+
+    [SerializeField] private Vector3 _worldGravity;
     
 
-    public int numAsteroids = 5;
+    public int numAsteroids = 5;        // Temp dev test
 
 
      private void Awake()
     {
         if (Instance != null && Instance != this)
         {
+            Debug.Log("GameController Awake --Instance != null && Instance != this !?");
             Destroy(gameObject);
             return;
         }
 
         Instance = this;
 
-        //if(_worldSurfaceManager == null) { Debug.LogError("WorldSurfaceManager not set."); }
-        //if(_worldSphereController == null) { Debug.LogError("WorldSphereController not set."); }
         if(_cameraController == null) { Debug.LogError("CameraController not set."); }
         if(_inputController == null) { Debug.LogError("InputController not set."); }
         if(_playerShip == null) { Debug.LogError("PlayerShip not set."); }
@@ -37,6 +37,15 @@ public class GameController : MonoBehaviour
 
     void Start()
     {
+        if (!Application.isPlaying) return;
+        // Runtime Only
+    
+        if (WorldSphereController.Instance != null)
+        {
+            WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged; // avoid double
+            WorldSphereController.Instance.OnRadiusChanged += HandleRadiusChanged;
+        }
+        
         //
         // Initialise controllers and managers
         //
@@ -46,20 +55,16 @@ public class GameController : MonoBehaviour
         _cameraController.SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
 
         BillboardManager.Instance.SetCamera(_cameraController.transform);
-
-        if (!Application.isPlaying)
-        {
-            return;
-        }
+        //Debug.Log("GameController Start --_cameraController: " + _cameraController);
+        HealthBarManager.Instance.SetCamera(_cameraController);
 
         //
         // World Scene Setup
         //
 
-        Physics.gravity = new Vector3(_gravity.x, _gravity.y, _gravity.z);
+        Physics.gravity = new Vector3(_worldGravity.x, _worldGravity.y, _worldGravity.z);
 
         _spawnController.SpawnAsteroids(numAsteroids);
-
 
         if (_playerShip)
         {
@@ -120,11 +125,11 @@ public class GameController : MonoBehaviour
     //
     private void HandleRadiusChanged(float newRadius)
     {
-        Debug.Log("GameController HandleRadiusChanged: " + newRadius);
+        //Debug.Log("GameController HandleRadiusChanged: " + newRadius);
         
         _cameraController.SetWorldSurfaceRadius(newRadius);
         
-        // !! temp hack
+        // !! temp hack - repositons ships container when world sphere radius change.
         //
         GameObject ships_container = GameObject.Find("Ships");
         Transform sct = ships_container.transform;
@@ -133,7 +138,7 @@ public class GameController : MonoBehaviour
         float offset = 10;
         Vector3 new_pos = ships_container_normal * (newRadius + offset);
 
-        Debug.Log("> newRadius: " + newRadius + ", ships pos: " + sct.position + ", new pos: " + new_pos);
+        //Debug.Log("> newRadius: " + newRadius + ", ships pos: " + sct.position + ", new pos: " + new_pos);
 
         sct.position = new_pos;
         //

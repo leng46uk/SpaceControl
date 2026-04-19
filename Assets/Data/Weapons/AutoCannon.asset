@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: AutoCannon
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   ProjectilePrefab: {fileID: 1133857067860418395, guid: 227deacebbd3ce110b0766444751e7bd, type: 3}
-  ShotSpeed: 50
+  ShotSpeed: 150
   ShotEnergy: 1
-  ReloadDuration: 1
-  ReloadEnergy: 5
-  AmmoMax: 100
-  AmmoStart: 100
-  AmmoRegenDuration: 5
-  AmmoRegenEnergy: 5
+  ReloadDuration: 0.4
+  ReloadEnergy: 0.001
+  AmmoMax: 50
+  AmmoStart: 20
+  AmmoRegenDuration: 1
+  AmmoRegenEnergy: 0.01

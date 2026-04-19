@@ -20,7 +20,7 @@ public class WeaponController : MonoBehaviour
     {
         _parentSc = sc;
         //_parentShipRb = _parentSc.Rb;
-
+        //ebug.Log("WeaponController " + name + " SetParentShip: " + sc.name);
     }
 
 
@@ -86,7 +86,7 @@ public class WeaponController : MonoBehaviour
     {
         if(_weaponData == null) return;
 
-        UpdateRegenAmmo();
+        //UpdateRegenAmmo();
         UpdateReload();
         
     }
@@ -94,20 +94,30 @@ public class WeaponController : MonoBehaviour
 
     private void UpdateRegenAmmo()
     {
+        //Debug.Log("UpdateRegenAmmo " + name + " UpdateRegenAmmo");
+        
+        if (_parentSc == null)
+        {
+            Debug.LogError("UpdateRegenAmmo " + name + " UpdateRegenAmmo  _parentSc null !");
+            return;
+        } 
+
         if(_weaponData.AmmoRegenDuration == -1) return;
         if(_ammo >= _weaponData.AmmoMax) return;
         
         float time_remaining = _weaponData.AmmoRegenDuration - _ammoRegenTimer;
         float energy_required = time_remaining * _ammoRegenPowerConsumption;
 
-        float energy_instant = _ammoRegenPowerConsumption * Time.fixedDeltaTime;
+        float energy_instant = _ammoRegenPowerConsumption * 0.001f * Time.fixedDeltaTime;
         if(energy_instant > energy_required)
         {
             energy_instant = energy_required;
         }
 
-        bool got_energy = _parentSc.TryUseEnergy(energy_instant);
-        if(got_energy == false)
+        //Debug.Log("UpdateRegenAmmo " + name + " UpdateRegenAmmo --_parentSc: " + _parentSc.name);
+
+        bool got_energy_flag = _parentSc.TryUseEnergy(energy_instant);
+        if(got_energy_flag == false)
         {
             Debug.Log("WeaponController " + name + " > Weapon ammo regen:  insufficient energy.");
             return;
@@ -182,14 +192,14 @@ public class WeaponController : MonoBehaviour
 
         if (_isLoaded == false)
         {
-            Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " TriggerFire > reload in: " + (_weaponData.ReloadDuration - _reloadTimer ) );
+            //Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " TriggerFire > reload in: " + (_weaponData.ReloadDuration - _reloadTimer ) );
             return;
         }
 
         bool got_energy = _parentSc.TryUseEnergy(_weaponData.ShotEnergy);
         if(got_energy == false)
         {
-            Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " TriggerFire > insufficient energy: " + ((_parentSc.Energy - _weaponData.ShotEnergy) / _weaponData.ShotEnergy) );
+            //Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " TriggerFire > insufficient energy: " + ((_parentSc.Energy - _weaponData.ShotEnergy) / _weaponData.ShotEnergy) );
             return;
         }
         
@@ -204,7 +214,7 @@ public class WeaponController : MonoBehaviour
 
     private void FireExecute()
     {
-        Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " FireExecute" );
+        //Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " FireExecute" );
 
         Vector3 world_pos = transform.position;
         Quaternion world_rot = transform.rotation;

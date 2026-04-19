@@ -40,7 +40,7 @@ public class BillboardController : MonoBehaviour
         BillboardManager.Instance.Register(this);
         
     }
-
+    //
     private void OnDisable()
     {
         if (!Application.isPlaying) return;

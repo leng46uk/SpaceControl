@@ -1,43 +1,37 @@
 using UnityEngine;
 
+[ExecuteAlways]
 [RequireComponent(typeof(Camera))]
 public class CameraController : MonoBehaviour
 {
-    [SerializeField]
-    private Transform _followTarget;   // Object to follow  >> change to _targets list > follow midpoint of
-    [SerializeField]
-    private Transform _lookTarget;   // WorldSphere transform; runtime get from gameController. Editor time hard get component..
-
-    [SerializeField]
-    private float _posRadiusSurfaceOffset = 100f;
+    
+    [SerializeField] private Transform _followTarget;   // Object to follow  >> change to _targets list > follow midpoint of
+    [SerializeField] private Transform _lookTarget;   // WorldSphere transform; runtime get from gameController. Editor time hard get component..
+    [SerializeField] private float _posRadiusSurfaceOffset = 100f;
     private float _posRadius;     // Radius of camera pos from _lookTarget  >> get surface radius and add an offset...
+    public float PosRadius => _posRadius;
 
     //private bool _useFollowTargetUp = false;               // 
 
     [SerializeField] private float _sizeMin = 2f;
     [SerializeField] private float _sizeMax = 20f;      // >> make to be a function of sphere size >>
+    private const float BASELINE_ORTHO_SIZE = 1f;  // tune to match typical gameplay zoom
 
-    [SerializeField]
-    private Camera _camera;
+    [SerializeField] private Camera _camera;
+    public Camera Camera => _camera;
+
     private Vector3 _velocity;
 
 
     private void Awake()
     {
         //Debug.Log("CameraController " + gameObject.name + ": " + "Awake");
-
         if(_camera == null)
         {
             _camera = GetComponent<Camera>();
-        }
-        
+        }  
         //_camera.orthographic = true;
     }
-
-
-    #region Public API
-
-    public Camera Camera => _camera;
 
 
     public void SetWorldSurfaceRadius(float newRadius)
@@ -69,9 +63,9 @@ public class CameraController : MonoBehaviour
     }
 
 
-    public void SetSize(float val)
+    public void SetOrthoSize(float val)
     {
-        _camera.orthographicSize = Mathf.Clamp(val, _sizeMin, _sizeMax);;
+        _camera.orthographicSize = Mathf.Clamp(val, _sizeMin, _sizeMax);
     }
 
 
@@ -87,21 +81,26 @@ public class CameraController : MonoBehaviour
     }
 */
 
-    #endregion
-
+    
 
     private void Start()
     {
-        
+        if(Application.isPlaying) return;
+        // Editor Time Only
+
+        //SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
     }
 
 
     void LateUpdate()
     {
-        //if (target == null) return;
-        //UpdateZoom();
-        //UpdatePosition_followTarget();
-        //UpdateRotation_followTarget();
+        /*
+        if(!Application.isPlaying) return;
+
+        //
+        // Runtime Only
+        //
+        */
 
         if(_followTarget)
         {
@@ -111,46 +110,63 @@ public class CameraController : MonoBehaviour
     }
 
 
-    #region Zoom
     void UpdateZoom()
     {
-        
     }
-    #endregion
 
 
     private void UpdateFollowTarget()
     {
-        UpdatePosition_followTarget();
-        UpdateRotation_followTarget();
+        FollowTarget_updatePosition();
+        FollowTarget_updateRotation();
     }
     
 
-    void UpdatePosition_followTarget()
+    void FollowTarget_updatePosition()
     {
         if (!Application.isPlaying)
         {
+            // Editor Time
+
             //Debug.Log("> CC et UpdatePosition  _followTarget: " + _followTarget.name + ", _lookTarget: " + _lookTarget.name);
+
+            if(_followTarget == null) return;
+
             if(_lookTarget == null)
             {
                 _lookTarget = GameObject.Find("WorldSphere").transform;
             }
+            
+            if (_posRadius == 0f)
+        {
+            //Debug.LogError("> CC rt UpdatePosition _posRadius null !");
+            //return;
+            SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
         }
-        
-        if(_posRadius == 0f){
+
+        }
+    
+
+        // Runtime
+
+        if (_posRadius == 0f)
+        {
             Debug.LogError("> CC rt UpdatePosition _posRadius null !");
+            return;
         }
 
         Vector3 target_normal = (_followTarget.position - _lookTarget.position).normalized;
         Vector3 pos = _lookTarget.position + (target_normal * _posRadius );
         _camera.transform.position = pos;
-
     }
     
     
 
-    void UpdateRotation_followTarget()
+    void FollowTarget_updateRotation()
     {
+        //if (!Application.isPlaying) return;
+        if (_lookTarget == null) return;
+
         Vector3 center = _lookTarget.position;
         Vector3 up = transform.up;
         transform.LookAt(center, up);    
@@ -158,6 +174,13 @@ public class CameraController : MonoBehaviour
     
 
 
+    public float CalcOrthoScale()
+    {
+        if (_camera == null) return 1f;
+        float ortho_size = _camera.orthographicSize;
+        if (ortho_size <= 0f) return 1f;
+        return BASELINE_ORTHO_SIZE / ortho_size;
+    }
 
 
 }

@@ -6,7 +6,7 @@ using UnityEditor;
 
 [ExecuteAlways]
 [RequireComponent(typeof(Rigidbody))]
-//[RequireComponent(typeof(BoxCollider))]
+[RequireComponent(typeof(DamageController))]
 public class DynamicObjectController : MonoBehaviour
 {
  
@@ -51,7 +51,7 @@ public class DynamicObjectController : MonoBehaviour
         set => _rigidbody.position = value;
     }
 
-    public void MoveToPosition(Vector3 pos) { _rigidbody.MovePosition(pos); }
+    public void MoveToPosition(Vector3 pos) { _rigidbody.MovePosition(pos); }   // Slides collider through scene to new pos, rather than teleport.
 
     public Vector3 Velocity
     {
@@ -59,6 +59,8 @@ public class DynamicObjectController : MonoBehaviour
         set => _rigidbody.linearVelocity = value;
     }
 
+
+    private Vector3 _editorLastPosition;
 
 
     private void Awake()
@@ -141,23 +143,59 @@ public class DynamicObjectController : MonoBehaviour
         
     }
 
+
     private void OnDisable()
     {
         if (!Application.isPlaying) return;
-
-
-        if (WorldSurfaceManager.Instance == null) 
-        {
-            //Debug.LogError("WorldSurfaceManager.Instance null !  cannot unregister DOC: " + transform.name);
-            return;
-        }
-
+        if (WorldSurfaceManager.Instance == null) return;
+       
         WorldSurfaceManager.Instance.Unregister(this);
     }
 
 
+    void LateUpdate()
+    {
+        if (!Application.isPlaying)
+        {
+            // Editor Time
+
+            ConstrainToWorldSurface_editor();
+            return;
+        }
+        
+    }
+
+
+    private void ConstrainToWorldSurface_editor()
+    {
+        Debug.Log("ConstrainToWorldSurface_editor " + name);
+
+        if (WorldSphereController.Instance == null) return;
+
+        if (transform.position == _editorLastPosition) return;
+        _editorLastPosition = transform.position;
+        
+        /*
+        if(CameraController.PosRadius == 0f)
+        {
+            CameraController.SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
+        }
+        */
+
+        Vector3 pos = transform.position;
+        _surfaceNormal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
+        transform.position = WorldSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
+
+        Vector3 current_up = transform.rotation * Vector3.up;
+        Vector3 tangent_up = Vector3.ProjectOnPlane(current_up, _surfaceNormal).normalized;
+        if (tangent_up.sqrMagnitude < 0.001f)
+            tangent_up = Vector3.ProjectOnPlane(transform.rotation * Vector3.right, _surfaceNormal).normalized;
+
+        transform.rotation = Quaternion.LookRotation(-_surfaceNormal, tangent_up);
+    }
+
     
-    //
+    
     private void OnValidate()
     {
         // Delay to avoid Unity warning about SendMessage during OnValidate.
@@ -168,7 +206,7 @@ public class DynamicObjectController : MonoBehaviour
             ApplyFitToTexture();
         };
     }
-    //
+    
     private void CacheSourceTextureDimensions()
     {
         if (_quad == null) _quad = transform.Find("Quad");
@@ -247,7 +285,6 @@ public class DynamicObjectController : MonoBehaviour
         Vector3 pos = transform.position;
         Rigidbody rb = _rigidbody;
         
-        //Vector3 pos_surface_normal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
         _surfaceNormal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
         
         Vector3 surface_pos = WorldSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
