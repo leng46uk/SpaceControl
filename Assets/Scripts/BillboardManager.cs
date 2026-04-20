@@ -12,6 +12,7 @@ public class BillboardManager : MonoBehaviour
     public void SetCamera(Transform cam)
     {
         _camera = cam;
+        //Debug.Log("BillboardManager SetCamera: " + _camera);
     }
 
 
@@ -73,11 +74,10 @@ public class BillboardManager : MonoBehaviour
         }
 
         Vector3 cam_forward = _camera.forward; 
-        //Debug.Log("> cam_forward: " + cam_forward);
+        //Debug.Log("bm AlignBillboardsToCamera  cam_forward: " + cam_forward);
 
         foreach (BillboardController bc in _billboardsList)
         {
-            //Debug.Log(">> bc: " + bc);
             AlignBillboardToCamera(bc, cam_forward);
         }
 
@@ -90,6 +90,8 @@ public class BillboardManager : MonoBehaviour
         Transform parent = bc.Parent;
         Vector3 billboard_forward = camForward;
 
+        //Debug.Log("bm " + bc.Parent.name + " AlignBillboardToCamera  bc: " + bc + ", parent: " + parent);
+
         // Project parent heading onto plane perpendicular to camera
         Vector3 parent_up = Vector3.ProjectOnPlane(parent.up, camForward).normalized;
         if (parent_up.sqrMagnitude < 0.001f)
@@ -97,6 +99,10 @@ public class BillboardManager : MonoBehaviour
 
         bc.transform.rotation = Quaternion.LookRotation(billboard_forward, parent_up);
         
+        //Debug.Log("BillboardManager " + bc.Parent.name + " AlignBillboardToCamera  end");
+
+        //Debug.Log($"cam_forward:{camForward} parent_up:{parent_up} parent.up:{parent.up}");
+
     }
 
     

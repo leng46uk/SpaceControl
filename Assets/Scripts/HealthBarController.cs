@@ -106,7 +106,8 @@ public class HealthBarController : MonoBehaviour
 
          //Debug.Log("HealthBarController " + _damageController.name + " OnValidate");
 
-      //if (HealthBarManager.Instance == null) return;
+      if (HealthBarManager.Instance == null) return;
+
         HealthBarManager.Instance.Register(this);
         
         //Debug.Log("Start " + _damageController.name + "");
@@ -236,7 +237,7 @@ public class HealthBarController : MonoBehaviour
     }
 
 
-
+/*
     private void SetLocalPos_byColliderBounds()
     {
         // Offset above object proportional to collider bounds
@@ -249,6 +250,8 @@ public class HealthBarController : MonoBehaviour
         float local_pos_y =  col_bounds_avg * POS_OFFSET_BOUNDS_SCALE;
         transform.localPosition = new Vector3(0f, local_pos_y, 0f);
     }
+    */
+
 
 /*
     private void UpdateBars()

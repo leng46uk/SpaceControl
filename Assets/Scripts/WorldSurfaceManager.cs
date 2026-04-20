@@ -82,6 +82,8 @@ public class WorldSurfaceManager : MonoBehaviour
             }
         }
         
+        //Debug.Log("wsm ConstrainDynamicObjectsToWorldSurface");
+
         foreach (DynamicObjectController doc in _dynamicObjectsList)
         {
             doc.ConstrainToWorldSurface();      // This calculates the cached public doc.SurfaceNormal

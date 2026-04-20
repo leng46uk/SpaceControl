@@ -6,6 +6,7 @@ public class HealthBarManager : MonoBehaviour
     public static HealthBarManager Instance { get; private set; }
 
     public CameraController _cameraController { get; private set; }
+    private Camera _cam;
 
     private Canvas _canvas;
     public Canvas Canvas => _canvas;
@@ -24,13 +25,21 @@ public class HealthBarManager : MonoBehaviour
         _canvas = canvas_go.GetComponent<Canvas>();
         if(_canvas == null) Debug.LogError("HealthBarManager Awake --_canvas == null !");
 
+        //Debug.Log("HealthBarManager Awake  --end");
     }
 
 
-    public void SetCamera(CameraController cc)
+    public void SetCameraController(CameraController cc)
     {
         //Debug.Log("HealthBarManager SetCamera: " + cc);
         _cameraController = cc;
+        if(_cameraController != null)
+        {
+            _cam = _cameraController.Camera;
+
+            if(_cam == null) Debug.LogError("hbm SetCameraController  --_cam null !");
+        }
+        
     }
     
 
@@ -38,6 +47,7 @@ public class HealthBarManager : MonoBehaviour
     {
         if (_list.Contains(hbc)) return;
         _list.Add(hbc);
+        //Debug.Log("HealthBarManager Register: " + hbc);
     }
     //
     public void Unregister(HealthBarController hbc)
@@ -55,6 +65,7 @@ public class HealthBarManager : MonoBehaviour
 
     private void LateUpdate()
     {
+        //Debug.Log("HealthBarManager LateUpdate  --start");
         if (_cameraController == null) return;
 
         // Cull destroyed
@@ -64,14 +75,17 @@ public class HealthBarManager : MonoBehaviour
                 _list.RemoveAt(i);
         }
 
-        Camera cam = _cameraController.Camera;
-        float cam_scale = _cameraController.CalcOrthoScale();
+        //Camera cam = _cameraController.Camera;
+        float cam_scale = _cameraController.CalcOrthoScale();           // Can be optimize chache value >>
+        
         //Debug.Log("hbm LateUpdate  cam: " + cam + ", cam_scale: " + cam_scale);
 
         foreach (HealthBarController hbc in _list)
         {
-            hbc.UpdateDraw(cam, cam_scale);
+            hbc.UpdateDraw(_cam, cam_scale);
         }
+
+        //Debug.Log("HealthBarManager LateUpdate  --end");
     }
 
 }

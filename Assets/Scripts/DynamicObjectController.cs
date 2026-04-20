@@ -166,33 +166,6 @@ public class DynamicObjectController : MonoBehaviour
     }
 
 
-    private void ConstrainToWorldSurface_editor()
-    {
-        Debug.Log("ConstrainToWorldSurface_editor " + name);
-
-        if (WorldSphereController.Instance == null) return;
-
-        if (transform.position == _editorLastPosition) return;
-        _editorLastPosition = transform.position;
-        
-        /*
-        if(CameraController.PosRadius == 0f)
-        {
-            CameraController.SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
-        }
-        */
-
-        Vector3 pos = transform.position;
-        _surfaceNormal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
-        transform.position = WorldSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
-
-        Vector3 current_up = transform.rotation * Vector3.up;
-        Vector3 tangent_up = Vector3.ProjectOnPlane(current_up, _surfaceNormal).normalized;
-        if (tangent_up.sqrMagnitude < 0.001f)
-            tangent_up = Vector3.ProjectOnPlane(transform.rotation * Vector3.right, _surfaceNormal).normalized;
-
-        transform.rotation = Quaternion.LookRotation(-_surfaceNormal, tangent_up);
-    }
 
     
     
@@ -282,6 +255,8 @@ public class DynamicObjectController : MonoBehaviour
 
    public void ConstrainToWorldSurface()
     {
+        //Debug.Log("ConstrainToWorldSurface " + name + " start");
+
         Vector3 pos = transform.position;
         Rigidbody rb = _rigidbody;
         
@@ -304,7 +279,47 @@ public class DynamicObjectController : MonoBehaviour
         }
 
         rb.rotation = Quaternion.LookRotation(-_surfaceNormal, tangent_up);
+
+        //Debug.Log("ConstrainToWorldSurface " + name + " end");
     }
+
+
+    private void ConstrainToWorldSurface_editor()
+    {
+        //Debug.Log("ConstrainToWorldSurface_editor " + name);
+
+        if (WorldSphereController.Instance == null) return;
+
+//Debug.Log("ConstrainToWorldSurface_editor " + name);
+
+        if (transform.position == _editorLastPosition ) return;
+        
+        Vector3 pos_delta = transform.position - _editorLastPosition;
+        //Debug.Log("ConstrainToWorldSurface_editor " + name + " pos_delta: " + pos_delta);
+
+        _editorLastPosition = transform.position;
+
+        /*
+        if(CameraController.PosRadius == 0f)
+        {
+            CameraController.SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
+        }
+        */
+
+        Vector3 pos = transform.position;
+        _surfaceNormal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
+        transform.position = WorldSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
+
+        Vector3 current_up = transform.rotation * Vector3.up;
+        Vector3 tangent_up = Vector3.ProjectOnPlane(current_up, _surfaceNormal).normalized;
+        if (tangent_up.sqrMagnitude < 0.001f)
+            tangent_up = Vector3.ProjectOnPlane(transform.rotation * Vector3.right, _surfaceNormal).normalized;
+
+        transform.rotation = Quaternion.LookRotation(-_surfaceNormal, tangent_up);
+//Debug.Log("ConstrainToWorldSurface_editor " + name + " end");
+    }
+
+
 
 }
 

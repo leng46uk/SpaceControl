@@ -40,12 +40,12 @@ public class GameController : MonoBehaviour
         if (!Application.isPlaying) return;
         // Runtime Only
     
-        if (WorldSphereController.Instance != null)
-        {
-            WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged; // avoid double
-            WorldSphereController.Instance.OnRadiusChanged += HandleRadiusChanged;
-        }
-        
+            if (WorldSphereController.Instance != null)
+            {
+                WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged; // avoid double
+                WorldSphereController.Instance.OnRadiusChanged += HandleRadiusChanged;
+            }
+            
         //
         // Initialise controllers and managers
         //
@@ -56,7 +56,11 @@ public class GameController : MonoBehaviour
 
         BillboardManager.Instance.SetCamera(_cameraController.transform);
         //Debug.Log("GameController Start --_cameraController: " + _cameraController);
-        HealthBarManager.Instance.SetCamera(_cameraController);
+
+        if(HealthBarManager.Instance)
+        {
+            HealthBarManager.Instance.SetCameraController(_cameraController);
+        }
 
         //
         // World Scene Setup

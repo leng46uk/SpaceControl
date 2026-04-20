@@ -25,12 +25,21 @@ public class CameraController : MonoBehaviour
 
     private void Awake()
     {
+
         //Debug.Log("CameraController " + gameObject.name + ": " + "Awake");
         if(_camera == null)
         {
             _camera = GetComponent<Camera>();
         }  
+
         //_camera.orthographic = true;
+
+        if (!Application.isPlaying)
+        {
+            // Editor Time
+        }
+
+        //Debug.Log("CameraController " + gameObject.name + ": " + "Awake end  --_camera: " + _camera);
     }
 
 
@@ -46,7 +55,14 @@ public class CameraController : MonoBehaviour
 
         _camera.farClipPlane = _posRadius;      // Sets far clip plane at the sphere center. Maybe is too long...
 
-        UpdateFollowTarget();
+        if (!Application.isPlaying)
+        {
+            // Editor Time
+
+            UpdateFollowTarget();
+        }
+
+        
 
     }
 
