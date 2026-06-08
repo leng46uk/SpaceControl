@@ -1,127 +1,250 @@
 using UnityEngine;
-
+using System.Collections.Generic;
 
 public class SpawnController : MonoBehaviour
 {
-    [SerializeField] DynamicObjectController _asteroidPrefab;
-    [SerializeField] Transform _asteroidsContainer;    // For Instansiate spawn parent container.
-    
-    [SerializeField] private float linearSpeedMin = 0f;
-    [SerializeField] private float linearSpeedMax = 2f;
+    public static SpawnController Instance { get; private set; }
 
-    [SerializeField] private float angularSpeedMin = 0f;
-    [SerializeField] private float angularSpeedMax = 20f;
-    
-    private int _spawnCount;
+    [SerializeField] private Transform _spawnableItemsContainer; // Container for hold individual containers of spawn categories.
+
+    [SerializeField] private SpawnableData[] _spawnableDataArray; // ChatGPT suggested structure  >  public array + private dictionary
+    private Dictionary<string, SpawnableData> _spawnableDataByName;
+    private Dictionary<string, int> _spawnCounts;
+    private Dictionary<string, Transform> _spawnContainers;
 
 
     private void Awake()
     {
-        if(_asteroidPrefab == null) { Debug.LogError("SpawnController _asteroidPrefab not set !"); }
-        if(_asteroidsContainer == null) { Debug.LogError("SpawnController _asteroidsContainer not set !"); }
-        
-    }
+        Instance = this;
 
-
-    public void SetSpawnCount(int val = 0)
-    {
-        _spawnCount = val;
-    }
- 
-
-    public void SpawnAsteroids(int num = 5, string batchName = null){
-
-        if(batchName == null)
+        if(_spawnableItemsContainer == null)
         {
-            batchName = "asteroids_" + _spawnCount;
+            Debug.LogError("SpawnableController Awake  --_spawnableItemsContainer not set !");
         }
-        //Debug.Log("> SpawnAsteroids " + batchName + ": " + num );
 
+        InitialiseSpawnableItems();
+
+    }
+
+
+    private void InitialiseSpawnableItems()
+    {
+        if(_spawnableDataArray == null) return;
+        if(_spawnableDataArray.Length == 0) return;
+        
+        _spawnableDataByName = new Dictionary<string, SpawnableData>();
+        _spawnContainers = new Dictionary<string, Transform>();
+        _spawnCounts = new Dictionary<string, int>();
+
+        int item_count = 0;
+
+        //foreach (SpawnableCategory category in _spawnableItems)
+        for(var i = 0; i < _spawnableDataArray.Length; i++)
+        {
+            SpawnableData spawnable_data = _spawnableDataArray[i];
+            if(spawnable_data == null)
+            {
+                continue;
+            }
+
+            if (_spawnableDataByName.ContainsKey(spawnable_data.Name))
+            {
+                Debug.LogError($"BuildSpawnCaregories --Duplicate category: {spawnable_data.Name}");
+                continue;
+            }
+            
+            _spawnableDataByName.Add(spawnable_data.Name, spawnable_data);
+            item_count += 1;
+
+            Transform spawn_container = GetSpawnContainer_bySpawnableData(spawnable_data);
+
+            if (_spawnCounts.ContainsKey(spawnable_data.Name) == false)
+            {
+                _spawnCounts.Add(spawnable_data.Name, 0);
+            }
+
+            //Debug.Log("BuildSpawnCaregories  built spawnable[" + item_count + "]: " + spawnable_data.ContainerName + " " + spawnable_data.Name);
+        }
+
+        if (item_count == 0)
+        {
+            //Debug.Log("BuildSpawnableCategories --spawnable_data empty!");
+        }
+
+    }
+
+    public Transform GetSpawnContainer_bySpawnableData(SpawnableData spawnableData)
+    {
+        string container_name = GetSpawnableContainerName(spawnableData);
+        Transform container = GetSpawnContainer_byName(container_name);
+        return container;
+    }
+
+
+    public Transform GetSpawnContainer_byName(string containerName)
+    {
+        if (_spawnContainers.ContainsKey(containerName) == false)
+        {
+            GameObject container_go = new GameObject(containerName);// + "Container");
+            container_go.transform.SetParent(_spawnableItemsContainer, false);
+            _spawnContainers.Add(containerName, container_go.transform);
+        }
+        return _spawnContainers[containerName];
+    }
+
+
+    public string GetSpawnableContainerName(SpawnableData spawnableData)
+    {
+        string cat_name = spawnableData.ContainerName;
+        if(cat_name == null || cat_name == "" || cat_name == " ")
+        {
+            cat_name = spawnableData.Name;
+        }
+        return cat_name;
+    }
+
+
+    public DynamicObjectController[] SpawnAsteroids(int num)//, bool randomLinVel = true, bool randomAngVel = true)
+    {
+        string name = "Asteroid";
+        SpawnableData spawnableData;
+        if (_spawnableDataByName.TryGetValue(name, out spawnableData) == false) 
+        {
+            return null;
+        }
+        DynamicObjectController[] asteroids = SpawnObjects_posType(num, spawnableData, SpawnPositionType.RandomWorld);
+        //Debug.Log("SpawnAsteroides: " + spawnName + ", pos: " + pos);
+        return asteroids;
+    }
+
+
+    public DynamicObjectController[] SpawnObjects_posType(int num, SpawnableData spawnableData, SpawnPositionType posType, GameObject spawnParent = null)
+    {
+        //Debug.Log("SpawnController SpawnObjects_byCategory  --categoryName: " + categoryName + ", num: " + num);
+        DynamicObjectController[] batch = new DynamicObjectController[num];
         for (int i = 0; i < num; i++)
         {
-            string spawn_name = batchName + "_" + i;
-            DynamicObjectController asteroid = SpawnAsteroid(spawn_name);
+            DynamicObjectController spawned_doc_i = SpawnObject_posType(spawnableData, posType, spawnParent);
+            //Debug.Log("> i: " + i + ",  spawned_doc_i: " + spawned_doc_i.name);
+            batch[i] = spawned_doc_i;
         }
-
-        //Debug.Log("> Spawned " + num + " asteroids.");
+        return batch;
     }
 
+    
+    public DynamicObjectController SpawnObject_posType(SpawnableData spawnableData, SpawnPositionType posType, GameObject spawnParent = null)
+    {
+        //Debug.Log("SpawnObject_byCategoryName --_spawnCategoriesByName: " + catName + "  start");
 
-    public DynamicObjectController SpawnAsteroid(string spawnName = null)
-    {    
-        Vector3 pos = WorldSphereController.Instance.RandomSurfacePosition();
-        //Debug.Log("SpawnAsteroids: " + spawnName + ", pos: " + pos);
-        DynamicObjectController asteroid = SpawnAsteroid(pos, spawnName);
-        return asteroid;
-    }
-    //
-    public DynamicObjectController SpawnAsteroid(Vector3 pos, string spawnName = null, bool randomLinVel = true, bool randomAngVel = true)
-    {    
-        if(spawnName == null)
+        if(spawnableData == null)
         {
-            spawnName = "asteroid_" + _spawnCount;
+            Debug.LogError("SpawnObject_posType --spawnableData null !");
+            return null;
         }
-        //Debug.Log("> SpawnAsteroid: " + spawnName);
 
-        if(pos == null)
+        DynamicObjectController prefab_doc = spawnableData.Prefab;
+        if(prefab_doc == null)
         {
-            pos = WorldSphereController.Instance.RandomSurfacePosition();
+            Debug.LogError("SpawnObject_posType spawnableData: " + spawnableData + " --prefab not set !");
+            return null;
         }
-        //Debug.Log("SpawnAsteroid: " + spawnName + ", pos: " + pos);
 
-        Vector3 surface_normal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
-        Vector3 random_tangent = Vector3.Cross(Random.onUnitSphere, surface_normal).normalized;
-        
+        string spawn_name = "" + prefab_doc.name + "_" + _spawnCounts[spawnableData.Name];
+
+        Vector3 pos = GetNewSpawnPos(posType);
+        Vector3 surface_normal = WorldSurfaceSphereController.Instance.CalcSurfaceNormal(pos);
+        Vector3 surface_tangent_dir = WorldSurfaceSphereController.Instance.RandomDirInTangentPlane(surface_normal);
         Quaternion rot = Quaternion.LookRotation(
             surface_normal,  // forward = normal
-            random_tangent   // up = random tangent heading
+            surface_tangent_dir   // up = random tangent heading
         );
 
-        DynamicObjectController asteroid_doc = Instantiate(_asteroidPrefab, pos, rot, _asteroidsContainer);
+        float lin_speed = Random.Range(spawnableData.SpeedLinearMin, spawnableData.SpeedLinearMax);
+        Vector3 lin_vel = surface_tangent_dir * lin_speed;
+        Vector3 ang_vel_rad = CalcRandomAngularVelocity_rad(surface_normal, spawnableData.SpeedAngularMax, spawnableData.SpeedAngularMin, spawnableData.SpeedAngularDir);
 
-        asteroid_doc.name = spawnName;
+        Transform container = GetSpawnContainer_bySpawnableData(spawnableData);
+        //Debug.Log("SpawnObject_byCategory[" + catName + "]: " + catName + "  pre-Instantiate");
 
-        if(randomLinVel == true) SetRandomVelocityLinear(asteroid_doc);
-        if(randomAngVel == true) SetRandomVelocityAngular(asteroid_doc);
+        // >>
+        // >>
+        DynamicObjectController spawned_doc = SpawnObject(prefab_doc, spawn_name, pos, rot, lin_vel, ang_vel_rad, container);
+        // >>
+        // >>
 
-        WorldSurfaceManager.Instance.Register(asteroid_doc);
-        _spawnCount += 1;
-        
-        return asteroid_doc;
+        _spawnCounts[spawnableData.Name] += 1;        
+        //Debug.Log("SpawnObject_byCategory[" + cat_index + "]: " + categoryName + "  >  " + _categorySpawnCounts[cat_index]);
+        return spawned_doc;
     }
 
 
-
-    private void SetRandomVelocityLinear(DynamicObjectController doc)//, float linVelMin, float linVelMax, float angVelMin, float angVelMax)
+    private DynamicObjectController SpawnObject(DynamicObjectController prefab_doc, string spawnName, Vector3 pos, Quaternion rot, 
+     Vector3 linVel, Vector3 angVel_rad, Transform spawnContainer)
     {
-        Rigidbody rb = doc.Rigidbody;
-        Vector3 pos = rb.position;
-        Vector3 normal = pos.normalized;
+        if(prefab_doc == null)
+        {
+            Debug.LogError("SpawnObject: " + spawnName + " --prefab_doc null !" );
+            return null;
+        }
 
-        Vector3 tangent = UtilitiesRandom.Tangent(normal);
-        float speed = Random.Range(linearSpeedMin, linearSpeedMax);
-        Vector3 lin_vel = rb.linearVelocity = tangent * speed;
-        rb.linearVelocity = lin_vel;
+        DynamicObjectController spawned_doc = Instantiate(prefab_doc, pos, rot, spawnContainer);
+
+        if(spawnName == null)
+        {
+            spawnName = prefab_doc.name + "_spawned";
+        }
+        spawned_doc.name = spawnName;
+        Rigidbody spawned_rb = spawned_doc.Rigidbody;
+        spawned_rb.linearVelocity = linVel;
+        spawned_rb.angularVelocity = angVel_rad;
+
+        WorldSurfaceManager.Instance.Register(spawned_doc);  
+        return spawned_doc;
     }
 
 
-    private void SetRandomVelocityAngular(DynamicObjectController doc)//, float linVelMin, float linVelMax, float angVelMin, float angVelMax)
+    private Vector3 GetNewSpawnPos(SpawnPositionType spawnPosType)//, DynamicObjectController prefab)
     {
-        Rigidbody rb = doc.Rigidbody;
-        Vector3 pos = rb.position;
-        Vector3 normal = pos.normalized;
-        Vector3 axis = normal;
+        switch (spawnPosType)
+        {
+            case SpawnPositionType.RandomWorld:
+                return WorldSurfaceSphereController.Instance.RandomSurfacePosition();
 
-        float ang_speed_deg = Random.Range(angularSpeedMin, angularSpeedMax);
+            case SpawnPositionType.WorldTop:
+                return WorldSurfaceSphereController.Instance.SurfacePositionTop();
+
+            default:
+                Debug.LogError(
+                    $"Unhandled SpawnPositionType: {spawnPosType}"
+                );
+                //return Vector3.zero;
+                return WorldSurfaceSphereController.Instance.SurfacePositionTop();
+        }
+
+    }
+
+
+    private Vector3 CalcRigidbodyLinearVelocity(float speed, Vector3 dir)
+    {
+        //Vector3 pos = rb.position;
+        //Vector3 normal = pos.normalized;
+        Vector3 lin_vel = dir * speed;
+        //rb.linearVelocity = lin_vel;
+        return lin_vel;
+    }
+
+
+    private Vector3 CalcRandomAngularVelocity_rad(Vector3 surfaceNormal, float randMax, float randMin = 0f, float dirSign = 0f)//, float linVelMin, float linVelMax, float angVelMin, float angVelMax)
+    {
+        if(dirSign == 0f)
+        {
+            dirSign = UtilitiesMathRandom.Sign_float();
+        }
+
+        float ang_speed_deg = Random.Range(randMin, randMax);
         float ang_speed_rad = ang_speed_deg * Mathf.Deg2Rad;
-        Vector3 ang_vel = normal * ang_speed_rad;
-        rb.angularVelocity = ang_vel;
+        return ang_speed_rad * dirSign * surfaceNormal;
     }
-
-
-
-
-
 
 
 }

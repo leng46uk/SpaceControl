@@ -82,6 +82,7 @@ MonoBehaviour:
   _imageScale: 1.1
   _colliderScale_x: 0.94
   _colliderScale_y: 0.8
+  SpawnContainer: {fileID: 0}
 --- !u!135 &5385065646964298570
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -115,7 +116,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a4dc89f556da55ad9cf2591303cab7f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageController
-  _damageData: {fileID: 11400000, guid: d1bdfa8e316d0abfab39748261593e6a, type: 2}
 --- !u!1 &1212460576863529478
 GameObject:
   m_ObjectHideFlags: 0

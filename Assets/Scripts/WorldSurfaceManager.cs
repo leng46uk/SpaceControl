@@ -39,7 +39,7 @@ public class WorldSurfaceManager : MonoBehaviour
 
         //if (doc.TryGetComponent<ShipController>(out var ship))
         //{
-         //   ship.SetSurfaceController(_worldSphereController);
+         //   ship.SetSurfaceController(_worldSurfaceSphereController);
         //}
 
         //Debug.Log("WorldSurfaceManager RegisteredDynamicObject: " + doc.name);

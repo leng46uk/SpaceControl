@@ -8,7 +8,7 @@ public class CameraController : MonoBehaviour
     [SerializeField] private Transform _followTarget;   // Object to follow  >> change to _targets list > follow midpoint of
     [SerializeField] private Transform _lookTarget;   // WorldSphere transform; runtime get from gameController. Editor time hard get component..
     [SerializeField] private float _posRadiusSurfaceOffset = 100f;
-    private float _posRadius;     // Radius of camera pos from _lookTarget  >> get surface radius and add an offset...
+    private float _posRadius;     // Radius of camera pos from _lookTarget  >> get gameplay-surface-radius and add an offset...
     public float PosRadius => _posRadius;
 
     //private bool _useFollowTargetUp = false;               // 
@@ -43,10 +43,10 @@ public class CameraController : MonoBehaviour
     }
 
 
-    public void SetWorldSurfaceRadius(float newRadius)
+    public void SetWorldGameplayRadius(float val)
     {
         //Debug.Log("CameraController SetWorldSurfaceRadius: " + newRadius);
-        _posRadius = newRadius + _posRadiusSurfaceOffset;
+        _posRadius = val + _posRadiusSurfaceOffset;
 
         if(_camera == null)
         {
@@ -62,8 +62,18 @@ public class CameraController : MonoBehaviour
             UpdateFollowTarget();
         }
 
-        
+    }
+    
 
+    public void SetWorldGraphicRadiusInner(float val)
+    {
+        Debug.Log("SetWorldGraphicRadius-inner: " + val);
+    }
+
+
+    public void SetWorldGraphicRadiusOuter(float val)
+    {
+        Debug.Log("SetWorldGraphicRadius-outer: " + val);
     }
 
 
@@ -104,7 +114,7 @@ public class CameraController : MonoBehaviour
         if(Application.isPlaying) return;
         // Editor Time Only
 
-        //SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
+        //SetWorldSurfaceRadius(WorldSurfaceSphereController.Instance.Radius);
     }
 
 
@@ -157,7 +167,7 @@ public class CameraController : MonoBehaviour
         {
             //Debug.LogError("> CC rt UpdatePosition _posRadius null !");
             //return;
-            SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
+            SetWorldGameplayRadius(WorldSurfaceSphereController.Instance.GameplayRadius);
         }
 
         }

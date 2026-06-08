@@ -4,89 +4,97 @@ public class WeaponController : MonoBehaviour
 {
 
     private ShipController _parentSc;
-    //private Rigidbody _parentShipRb;
 
     [SerializeField] private WeaponData _weaponData;
+    public WeaponData WeaponData => _weaponData;
 
-    private int _ammo;
+    private int _ammoCount;
+    private int _shotCounter;
     private float _ammoRegenTimer;  // Timers count UP
     private float _ammoRegenPowerConsumption;
     private bool _isLoaded;
     private float _reloadTimer;     // Timers count UP
     private float _reloadPowerConsumption;
+    private const float ENERGY_POWER_TIME_FACTOR = 0.001f;
+    
     
     
     public void SetParentShip(ShipController sc)
     {
+        //Debug.Log("WeaponController " + name + " SetParentShip: " + sc.name);
+
         _parentSc = sc;
-        //_parentShipRb = _parentSc.Rb;
-        //ebug.Log("WeaponController " + name + " SetParentShip: " + sc.name);
+        
+        //       
+        // WeaponController name is set in ShipController GetWeapon.
+        //
+
     }
 
 
     private void Awake()
     {
         if(_weaponData == null) return;
+         
+        // Done this way, via Energy and Duration, rather than > because easier to tune/balance.
+        _ammoRegenPowerConsumption = CalcAmmoRegenPowerConsumption();
+        _reloadPowerConsumption = CalcReloadPowerConsumption();
 
-        string ship_name = "";
-        if (_parentSc)
-        {
-           ship_name =  _parentSc.name;
-        }
-        name = ship_name + "_" + _weaponData.name;
-
-        // Done this way, via Energy and Duration > because nicer to balance.
-        //_ammoRegenPowerConsumption = _weaponData.AmmoRegenEnergy / _weaponData.AmmoRegenDuration;
-        //_reloadPowerConsumption = _weaponData.ReloadEnergy / _weaponData.ReloadDuration;
-        _ammoRegenPowerConsumption = GetAmmoRegenPowerConsumption();
-        _reloadPowerConsumption = GetReloadPowerConsumption();
-
-        Resupply();
+        //Resupply();
         
     }
 
 
-    private float GetAmmoRegenPowerConsumption()
+    private void Start()
     {
-        if(_weaponData.AmmoRegenEnergy == -1)  return -1;
+        _shotCounter = 0;
+        _ammoRegenTimer = 0f;
+        _reloadTimer = 0f;
+        _isLoaded = false;
+
+        if(_weaponData == null)
+        {
+            //Debug.LogError("WeaponController Start " + name + " Start  --_weaponData null !");
+            return;
+        }
+
+        _ammoCount = _weaponData.AmmoCountInitial;
+    }
+
+
+    private float CalcAmmoRegenPowerConsumption()
+    {
+        if(_weaponData.AmmoRegenEnergyCost == -1)  return -1;
         if(_weaponData.AmmoRegenDuration == -1)  return -1;
 
-        if(_weaponData.AmmoRegenEnergy == 0)  return 0;
-        if(_weaponData.AmmoRegenDuration == 0) return _weaponData.AmmoRegenEnergy;
+        if(_weaponData.AmmoRegenEnergyCost == 0)  return 0;
+        if(_weaponData.AmmoRegenDuration == 0) return _weaponData.AmmoRegenEnergyCost;
 
-        return (_weaponData.AmmoRegenEnergy / _weaponData.AmmoRegenDuration);
+        float ammo_regen_power_consumption = _weaponData.AmmoRegenEnergyCost * ENERGY_POWER_TIME_FACTOR / _weaponData.AmmoRegenDuration;
+        return ammo_regen_power_consumption;
     }
 
-     private float GetReloadPowerConsumption()
+
+     private float CalcReloadPowerConsumption()
     {
-        if(_weaponData.ReloadEnergy == -1)  return -1;
+        if(_weaponData.ReloadEnergyCost == -1)  return -1;
         if(_weaponData.ReloadDuration == -1)  return -1;
 
-        if(_weaponData.ReloadEnergy == 0)  return 0;
-        if(_weaponData.ReloadDuration == 0) return _weaponData.AmmoRegenEnergy;
-
-        return (_weaponData.ReloadEnergy / _weaponData.ReloadDuration);
+        if(_weaponData.ReloadEnergyCost == 0)  return 0;
+        if(_weaponData.ReloadDuration == 0) return _weaponData.AmmoRegenEnergyCost;
+        
+        float weapon_reload_power_consumption = _weaponData.ReloadEnergyCost * ENERGY_POWER_TIME_FACTOR / _weaponData.ReloadDuration;
+        return weapon_reload_power_consumption;
     }
 
 
-    public void Resupply()
-    {
-        if(_weaponData == null) return;
-
-        _ammo = _weaponData.AmmoStart;
-        _isLoaded = true;
-        
-        _ammoRegenTimer = 0;
-        _reloadTimer = 0;
-
-    } 
-    
 
     private void FixedUpdate()
     {
         if(_weaponData == null) return;
+        if (_parentSc == null) return;
 
-        //UpdateRegenAmmo();
+        UpdateRegenAmmo();
         UpdateReload();
         
     }
@@ -95,20 +103,28 @@ public class WeaponController : MonoBehaviour
     private void UpdateRegenAmmo()
     {
         //Debug.Log("UpdateRegenAmmo " + name + " UpdateRegenAmmo");
-        
-        if (_parentSc == null)
+
+        /*
+        if(_weaponData == null)
         {
-            Debug.LogError("UpdateRegenAmmo " + name + " UpdateRegenAmmo  _parentSc null !");
+            Debug.LogError("UpdateRegenAmmo " + name + " UpdateRegenAmmo  --_weaponData null !");
             return;
         } 
 
+        if (_parentSc == null)
+        {
+            Debug.LogError("UpdateRegenAmmo " + name + " UpdateRegenAmmo  --_parentSc null !");
+            return;
+        } 
+        */
+
         if(_weaponData.AmmoRegenDuration == -1) return;
-        if(_ammo >= _weaponData.AmmoMax) return;
+        if(_ammoCount >= _weaponData.AmmoCountMax) return;
         
         float time_remaining = _weaponData.AmmoRegenDuration - _ammoRegenTimer;
         float energy_required = time_remaining * _ammoRegenPowerConsumption;
 
-        float energy_instant = _ammoRegenPowerConsumption * 0.001f * Time.fixedDeltaTime;
+        float energy_instant = _ammoRegenPowerConsumption * Time.fixedDeltaTime;
         if(energy_instant > energy_required)
         {
             energy_instant = energy_required;
@@ -130,7 +146,7 @@ public class WeaponController : MonoBehaviour
             // Regenerated ammo +1
             //
 
-            _ammo += 1;
+            _ammoCount += 1;
             _ammoRegenTimer = 0;
 
         }
@@ -140,21 +156,30 @@ public class WeaponController : MonoBehaviour
 
     private void UpdateReload()
     {
+        /*
+        if(_weaponData == null)
+        {
+            Debug.LogError("UpdateRegenAmmo " + name + " UpdateRegenAmmo  --_weaponData null !");
+            return;
+        } 
+
+        if (_parentSc == null)
+        {
+            Debug.LogError("UpdateRegenAmmo " + name + " UpdateRegenAmmo  --_parentSc null !");
+            return;
+        } 
+        */
+
         //
         // Infinite ammo is handled in FireExecute  >> does not decrease ammo counter. 
         //
 
-        if(_ammo == 0) return;
+        if(_ammoCount <= 0) return;
         if(_isLoaded == true) return;
-        if(_weaponData.ReloadDuration == -1) return;
+        if(_weaponData.ReloadDuration == -1) return;    // -1 = Does not reload.
                 
-        //if (_reloadTimer > 0f)
-        //{
-        //_reloadTimer += Time.fixedDeltaTime;
-        //}
-
         float time_remaining = _weaponData.ReloadDuration - _reloadTimer;
-        float energy_required = time_remaining * _reloadPowerConsumption;
+        float energy_required = time_remaining * _reloadPowerConsumption * ENERGY_POWER_TIME_FACTOR;
 
         float energy_instant = _reloadPowerConsumption * Time.fixedDeltaTime;
         if(energy_instant > energy_required)
@@ -176,6 +201,7 @@ public class WeaponController : MonoBehaviour
             // Weapon reloaded 
             //
 
+            _ammoCount -= 1;
             _isLoaded = true;
             _reloadTimer = 0;
 
@@ -196,10 +222,10 @@ public class WeaponController : MonoBehaviour
             return;
         }
 
-        bool got_energy = _parentSc.TryUseEnergy(_weaponData.ShotEnergy);
+        bool got_energy = _parentSc.TryUseEnergy(_weaponData.ShotEnergyCost);
         if(got_energy == false)
         {
-            //Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " TriggerFire > insufficient energy: " + ((_parentSc.Energy - _weaponData.ShotEnergy) / _weaponData.ShotEnergy) );
+            //Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " TriggerFire > insufficient energy: " + ((_parentSc.Energy - _weaponData.ShotEnergyCost) / _weaponData.ShotEnergyCost) );
             return;
         }
         
@@ -214,25 +240,61 @@ public class WeaponController : MonoBehaviour
 
     private void FireExecute()
     {
-        //Debug.Log(_parentSc.gameObject.name + " WeaponController " + name + " FireExecute" );
-
         Vector3 world_pos = transform.position;
         Quaternion world_rot = transform.rotation;
 
-        GameObject projectile = Instantiate(_weaponData.ProjectilePrefab, world_pos, world_rot);
-
-        DynamicObjectController projectile_doc = projectile.GetComponent<DynamicObjectController>();
-        if (projectile_doc)
+        DynamicObjectController parent_ship_doc = _parentSc.DynamicObjectController;
+        
+        Transform spawn_container = parent_ship_doc.SpawnContainer;
+        if(spawn_container == null)
         {
-            Vector3 launch_vel = transform.up * _weaponData.ShotSpeed;
-            
-            Rigidbody parent_ship_rb = _parentSc.Rb;
-            Vector3 lin_vel = parent_ship_rb.linearVelocity + launch_vel;
-            //Vector3 lin_vel = launch_vel;
-
-            Rigidbody projectile_rb = projectile_doc.Rigidbody;
-            projectile_rb.linearVelocity = lin_vel;
+            spawn_container = SpawnController.Instance.GetSpawnContainer_byName(_parentSc.name);
+            parent_ship_doc.SetSpawnContainer(spawn_container);
         }
+
+        GameObject shot = Instantiate(_weaponData.ProjectilePrefab, world_pos, world_rot, spawn_container);
+        shot.name = name + "_shot_" + _shotCounter;
+        
+        _shotCounter += 1;
+
+        //
+        // Shot Rigidbody
+        //
+
+        Rigidbody shot_rb = shot.GetComponent<Rigidbody>();
+        if (shot_rb == null)
+        {
+            Debug.LogError("WeaponController: " + _parentSc.name + " > " + name + " --projectile prefab missing Rigidbody");
+            return;
+        }
+
+        Vector3 launch_lin_vel = transform.up * _weaponData.ShotLaunchSpeed;
+        Vector3 ship_lin_vel = _parentSc.Rigidbody.linearVelocity;
+        Vector3 shot_lin_vel = launch_lin_vel + ship_lin_vel;
+        shot_rb.linearVelocity = shot_lin_vel;
+
+        shot_rb.mass = _weaponData.ShotMass;
+        
+        //
+        // Shot ProjectileController
+        //
+
+        ProjectileController shot_pc = shot.GetComponent<ProjectileController>();
+        if (shot_pc == null)
+        {
+            Debug.LogError("WeaponController: " + _parentSc.name + " > " + name + " --projectile prefab missing ProjectileController");
+            return;
+        }
+
+        shot_pc.Initialize(
+            _parentSc,
+            _weaponData.ShotContactDamage,
+            _weaponData.ShotCollisionDamageScale,
+            _weaponData.ShotLifetime,
+            _weaponData.ShotRange,
+            _weaponData.ShotHullIntegrity
+        );
+
 
     }
 

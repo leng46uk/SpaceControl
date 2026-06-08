@@ -2,17 +2,18 @@ using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(DynamicObjectController))]
-//[RequireComponent(typeof(DamageController))]
+//[RequireComponent(typeof(DamageableController))]
 public class ShipController : MonoBehaviour
 {
     private Rigidbody _rb;
-    public Rigidbody Rb => _rb;
+    public Rigidbody Rigidbody => _rb;
  
     private DynamicObjectController _doc;
     public DynamicObjectController DynamicObjectController => _doc;
+    public Collider Collider => _doc.Collider;
 
-    private DamageController _damageController;
-    public DamageController DamageController => _damageController;
+    private DamageableController _damageableController;
+    public DamageableController DamageableController => _damageableController;
 
     [SerializeField] private ShipData _shipData;
     [SerializeField] private WeaponController _weaponPrimary;
@@ -41,8 +42,8 @@ public class ShipController : MonoBehaviour
     public void InputFirePrimary(float val) => _inputFirePrimary = val; // 0..1
     public void InputFireSecondary(float val) => _inputFireSecondary = val; // 0..1
 
-
-    
+    private float _momentOfInertia;
+    private const float MOMENT_OF_INERTIA_SCALE_FACTOR = 0.001f;
 
 
     private void Awake()
@@ -61,18 +62,18 @@ public class ShipController : MonoBehaviour
             return;
         }
 
-        _damageController = GetComponent<DamageController>();
-        if(_doc == null)
+        _damageableController = GetComponent<DamageableController>();
+        if(_damageableController == null)
         {
-            Debug.LogError("ShipController " + name + " _damageController null !");
+            Debug.LogError("ShipController " + name + " _damageableController null !");
             return;
         }
-        _damageController.OnDamaged += HandleDamaged;
-        _damageController.OnDestroyed += HandleDestroyed;
+        _damageableController.OnDamaged += HandleDamaged;
+        _damageableController.OnDestroyed += HandleDestroyed;
+        //_damageableController.SetDynamicObjectC
 
         GetWeapons();           // Is separate for auto-update in editor
-        InitialiseWeapons();
-
+        
         //
         // Assign non-dynamic ship data to SC here.
         //
@@ -84,77 +85,74 @@ public class ShipController : MonoBehaviour
         }
 
         _rb.mass = _shipData.PhysicsMass;
+        _momentOfInertia = CalcMomentOfInertia(_rb.mass, _doc.Collider, MOMENT_OF_INERTIA_SCALE_FACTOR);
 
-        //Resupply();
+        //
+        // Values from ShipData and DamageableData are set in Start.
+        //
 
+    }
+
+
+    float CalcMomentOfInertia(float mass, Collider collider, float inertiaScale)
+    {
+        //float mass = rb.mass;
+        float radius = collider.bounds.extents.magnitude;
+        return inertiaScale * mass * radius * radius;
     }
 
 
     private void GetWeapons()
     {
-        // Separated from InitialiseWeapons because  > for to auto-update in editor.
-        
-        Transform w1 = transform.Find("WeaponPrimary");
-        Transform w2 = transform.Find("WeaponSecondary");
-        //Debug.Log("ShipController " + name + " GetWeapons w1: " + w1 + ", w2: " + w2);
-
-        if(w1 != null)
-        {
-            _weaponPrimary = w1.gameObject.GetComponent<WeaponController>();
-        }
-
-        if(w2 != null)
-        {
-            _weaponSecondary = w2.gameObject.GetComponent<WeaponController>();
-        }
-
-        //Debug.Log("ShipController " + name + " Get WCs _wp: " + _weaponPrimary + ", _ws: " + _weaponSecondary);
-
-    }
-
-
-    private void InitialiseWeapons()
-    {
-        //Debug.Log("ShipController " + name + " InitialiseWeapons");
-
         if(_shipData == null) return;
 
+        _weaponPrimary = GetWeapon("WeaponPrimary");
         if (_weaponPrimary)
         {
             _weaponPrimary.SetParentShip(this);
         }
 
+        _weaponSecondary = GetWeapon("WeaponSecondary");
         if (_weaponSecondary)
         {
             _weaponSecondary.SetParentShip(this);
         }
 
+        //Debug.Log("ShipController " + name + " GetWeapons --_wP: " + _weaponPrimary + ", _wS: " + _weaponSecondary);
     }
 
-/*
-    public void Resupply()
+
+    private WeaponController GetWeapon(string goName)
     {
-        if(_shipData == null)
+        // Separated from InitialiseWeapons because  > for to auto-update in editor.
+        
+        Transform weapon_transform = transform.Find(goName);
+        if(weapon_transform == null)
         {
-            return;
+            //Debug.LogError("ShipController " + name + " GetWeapons --missing WeaponPrimary gameObject  !");
+            return null;
         }
 
-
-        _energy = _shipData.EnergyStart;
-
-        if (_weaponPrimary)
+        WeaponController weapon_wc = weapon_transform.gameObject.GetComponent<WeaponController>();
+        if(weapon_wc == null)
         {
-            _weaponPrimary.Resupply();
+            //Debug.LogError("ShipController " + name + "GetWeapons --_weaponPrimary WeaponController null !");
+            return null;
         }
 
-        if (_weaponSecondary)
+        WeaponData weapon_wd = weapon_wc.WeaponData;
+        if(weapon_wd == null)
         {
-            _weaponSecondary.Resupply();
+            //Debug.LogError("ShipController " + name + "GetWeapons --_weaponPrimary WeaponData null !");
+            return null;
         }
 
+        //Debug.Log("ShipController " + name + " GetWeapon Got WeaponData: " + weapon_wd.name);
+        
+        weapon_wc.name = name + "_" + weapon_wd.name;
 
+        return weapon_wc; 
     }
-    */
 
     
     private void OnEnable()
@@ -176,7 +174,10 @@ public class ShipController : MonoBehaviour
         //
         #if UNITY_EDITOR
         //
-            if(_weaponPrimary == null || _weaponSecondary == null){
+
+            // Auto-assign weapons :D
+            if(_weaponPrimary == null || _weaponSecondary == null)
+            {
                 GetWeapons();
             }
 
@@ -187,6 +188,41 @@ public class ShipController : MonoBehaviour
 
 
 
+    private void Start()
+    {
+        //Debug.Log("ShipController " + name + " Start");
+
+        //
+        // ShipController
+        //
+
+        if(_shipData == null)
+        {
+            Debug.Log("ShipController " + name + " Start --_shipData null");
+            return;
+        }
+
+        _energy = _shipData.EnergyInitial;
+
+        //
+        // DamageableController
+        //
+
+        _damageableController.SetHullIntegrityInitial( _shipData.HullIntegrityInitial );
+        _damageableController.SetHullIntegrity( _shipData.HullIntegrityInitial );
+        _damageableController.SetHullIntegrityMax( _shipData.HullIntegrityMax );
+        
+        _damageableController.SetContactDamage( _shipData.ContactDamage );
+        _damageableController.SetCollisionDamageScale( _shipData.CollisionDamageScale );
+        
+        //
+        // Spawn container 
+        //
+
+        //Transform _spawnContainer = SpawnController.Instance.
+
+    }
+
 
 
     private void FixedUpdate()
@@ -195,8 +231,8 @@ public class ShipController : MonoBehaviour
 
         DoEnergyRegen();
 
-        DoInputsThrust();
-        DoInputsTurn();
+        DoInputsThrustersLinear();
+        DoInputsThrustersTurn();
         DoInputsFire();
        
         
@@ -206,7 +242,7 @@ public class ShipController : MonoBehaviour
     private void DoEnergyRegen()
     {
         if(_shipData == null) return;
-
+        
         if(_energy >= _shipData.EnergyMax) return;
        
         _energy += _shipData.EnergyRechargeRate * Time.fixedDeltaTime;
@@ -224,7 +260,7 @@ public class ShipController : MonoBehaviour
     }
 
 
-    private void DoInputsThrust()
+    private void DoInputsThrustersLinear()
     {
         
         if(_inputThrustForward != 0f)
@@ -250,7 +286,7 @@ public class ShipController : MonoBehaviour
     }
 
 
-    private void DoInputsTurn()
+    private void DoInputsThrustersTurn()
     {
         if(_inputTurnClockwise != 0f)
         {
@@ -281,25 +317,25 @@ public class ShipController : MonoBehaviour
 
     private void ThrustForward(float val)
     {
-        float force = val * _shipData.ThrustForward;
+        float force = val * _shipData.ThrustForward * _shipData.ThrustersLinearForceScale;
         ApplyThrust(transform.up, force);
     } 
     //
      private void ThrustBack(float val)
     {
-        float force_magnitude = val * _shipData.ThrustBack;
+        float force_magnitude = val * _shipData.ThrustBack * _shipData.ThrustersLinearForceScale;
         ApplyThrust(-transform.up, force_magnitude);
     } 
     //
      private void ThrustLeft(float val)
     {
-        float force_magnitude = val * _shipData.ThrustSides;
+        float force_magnitude = val * _shipData.ThrustSides * _shipData.ThrustersLinearForceScale;
         ApplyThrust( (-1f *transform.right), force_magnitude);
     } 
     //
      private void ThrustRight(float val)
     {
-        float force_magnitude = val * _shipData.ThrustSides;
+        float force_magnitude = val * _shipData.ThrustSides * _shipData.ThrustersLinearForceScale;
         ApplyThrust( (1f * transform.right), force_magnitude);
     } 
     //
@@ -312,13 +348,15 @@ public class ShipController : MonoBehaviour
 
     private void TurnClockwise(float val)
     {
-        float turn = 1f * val * _shipData.TurnRate;
+        //float turn = 1f * val * _shipData.TurnRate;
+        float turn = 1f * val * _shipData.TurnForce * _shipData.TurnForceScale /  _momentOfInertia;
         ApplyTurn(turn);
     }     
     //
     private void TurnWiddershins(float val)
     {
-        float turn = -1f * val * _shipData.TurnRate;
+        //float turn = -1f * val * _shipData.TurnRate;
+        float turn = -1f * val * _shipData.TurnForce * _shipData.TurnForceScale / _momentOfInertia;
         ApplyTurn(turn);
     }
     //
@@ -352,6 +390,10 @@ public class ShipController : MonoBehaviour
     private void FireSecondary()
     {
         //Debug.Log("ShipController " + name + " FireSecondary");
+        if (_weaponSecondary)
+        {
+            _weaponSecondary.TriggerFire(1f);
+        }
     }
 
 
@@ -380,14 +422,14 @@ public class ShipController : MonoBehaviour
     private void HandleDamaged(float hullDamage)
     {
         // respond to damage -- flash hull, play sound, etc.
-        //Debug.Log("ShipController " + name + " HandleDamaged: " + hullDamage + " / " + _damageController.HullIntegrityMax);
+        //Debug.Log("ShipController " + name + " Damaged: " + hullDamage + " / " + _damageableController.HullIntegrityInitial);
     }
 
 
     private void HandleDestroyed(float hullDamage)
     {
         // explode, disable, notify spawn system, etc.
-        //Debug.Log("ShipController " + name + " HandleDestroyed  hullDamage: " + hullDamage + " / " + _damageController.HullIntegrityMax);
+        Debug.Log("ShipController " + name + " Destroyed  hullDamage: " + hullDamage + " / " + _damageableController.HullIntegrityInitial);
 
     }
 
@@ -395,10 +437,10 @@ public class ShipController : MonoBehaviour
     private void OnDestroy()
     {
         // Unity calls this automatically when GameObject is destroyed
-        if (_damageController != null)
+        if (_damageableController != null)
         {
-            _damageController.OnDamaged -= HandleDamaged;
-            _damageController.OnDestroyed -= HandleDestroyed;
+            _damageableController.OnDamaged -= HandleDamaged;
+            _damageableController.OnDestroyed -= HandleDestroyed;
         }
     }
 

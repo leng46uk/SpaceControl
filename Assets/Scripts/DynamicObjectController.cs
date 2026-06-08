@@ -6,7 +6,7 @@ using UnityEditor;
 
 [ExecuteAlways]
 [RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(DamageController))]
+[RequireComponent(typeof(DamageableController))]
 public class DynamicObjectController : MonoBehaviour
 {
  
@@ -14,7 +14,7 @@ public class DynamicObjectController : MonoBehaviour
     public const float PixelsPerUnit = 100f;  // PascalCase for constants
     public const float ColliderSize_z = 2f;
 
-    private const float QuadScale_z = 1.0f;     // Only affects box colliders. Spehre and capsule get from radius.
+    private const float QuadScale_z = 1.0f;     // Only affects box colliders. Sphere and capsule get from radius. --just something reasonable for 3d-cum-2d collisions
 
     // --- Per object ---
     [SerializeField] private Vector2Int _sourceTextureDimensions; // Calculated in editor, used in build. Serialsised for to be visible inspector.
@@ -27,6 +27,7 @@ public class DynamicObjectController : MonoBehaviour
     private SphereCollider _sphereCollider;
     private CapsuleCollider _capsuleCollider;
     private Collider _collider;
+    public Collider Collider => _collider;
     
     private Rigidbody _rigidbody;
     public Rigidbody Rigidbody => _rigidbody;
@@ -43,6 +44,15 @@ public class DynamicObjectController : MonoBehaviour
 
     private Vector3 _surfaceNormal;
     public Vector3 SurfaceNormal => _surfaceNormal;
+
+    private Transform _spawnContainer;      // For reference to SpawnController folders --for keep hierarchy tidy; for weapon shots and debris.
+    public Transform SpawnContainer;
+    
+
+    public void SetSpawnContainer(Transform val)
+    {
+        _spawnContainer = val;
+    }
 
 
     public Vector3 Position
@@ -165,9 +175,6 @@ public class DynamicObjectController : MonoBehaviour
         
     }
 
-
-
-    
     
     private void OnValidate()
     {
@@ -260,9 +267,9 @@ public class DynamicObjectController : MonoBehaviour
         Vector3 pos = transform.position;
         Rigidbody rb = _rigidbody;
         
-        _surfaceNormal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
+        _surfaceNormal = WorldSurfaceSphereController.Instance.CalcSurfaceNormal(pos);
         
-        Vector3 surface_pos = WorldSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
+        Vector3 surface_pos = WorldSurfaceSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
         rb.position = surface_pos;
 
         // Re-align linear-vel onto surface tangent plane, for to preserve energy
@@ -288,7 +295,7 @@ public class DynamicObjectController : MonoBehaviour
     {
         //Debug.Log("ConstrainToWorldSurface_editor " + name);
 
-        if (WorldSphereController.Instance == null) return;
+        if (WorldSurfaceSphereController.Instance == null) return;
 
 //Debug.Log("ConstrainToWorldSurface_editor " + name);
 
@@ -302,13 +309,13 @@ public class DynamicObjectController : MonoBehaviour
         /*
         if(CameraController.PosRadius == 0f)
         {
-            CameraController.SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
+            CameraController.SetWorldSurfaceRadius(WorldSurfaceSphereController.Instance.Radius);
         }
         */
 
         Vector3 pos = transform.position;
-        _surfaceNormal = WorldSphereController.Instance.CalcSurfaceNormal(pos);
-        transform.position = WorldSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
+        _surfaceNormal = WorldSurfaceSphereController.Instance.CalcSurfaceNormal(pos);
+        transform.position = WorldSurfaceSphereController.Instance.CalcPositionProjectedToSurface_surfaceNormal(_surfaceNormal);
 
         Vector3 current_up = transform.rotation * Vector3.up;
         Vector3 tangent_up = Vector3.ProjectOnPlane(current_up, _surfaceNormal).normalized;

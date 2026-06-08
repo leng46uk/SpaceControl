@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e84503251adf7600bb4e1277189daeba, type: 3}
+  m_Name: randal
+  m_EditorClassIdentifier: Assembly-CSharp::ShipData
+  ThrustForward: 100
+  ThrustBack: 40
+  ThrustSides: 40
+  ThrustScale: 10
+  TurnRate: 100
+  EnergyInitial: 100
+  EnergyMax: 10
+  EnergyRechargeRate: 1
+  PhysicsMass: 8
+  HullIntegrityInitial: 80
+  HullIntegrityMax: 80
+  ContactDamage: 0
+  CollisionDamageScale: 1

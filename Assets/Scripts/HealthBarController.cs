@@ -12,7 +12,7 @@ public class HealthBarController : MonoBehaviour
     private Vector2 POS_ANCHOR = new Vector2(0.5f, 0.04f);
     private const float HIDE_DELAY          = 5f;
 
-    private DamageController    _damageController;
+    private DamageableController    _damageableController;
 
     private RectTransform       _panel;
     private RectTransform       _hullBarFill;
@@ -28,26 +28,25 @@ public class HealthBarController : MonoBehaviour
     //private float   _hideTimer;
     private bool    _isVisible = true;
 
+    private static Canvas _canvas;
+
+
 
     private void Awake()
     {
         //Debug.Log("hbc Awake ");
 
-        _damageController = GetComponentInParent<DamageController>();
-        if (_damageController == null)
+        _damageableController = GetComponentInParent<DamageableController>();
+        if (_damageableController == null)
         {
-            Debug.LogError("HealthBarController " + name + " DamageController not found in parent.");
+            Debug.LogError("HealthBarController " + name + " DamageableController not found in parent.");
             return;
         }
 
-        //float hull_integrity_max = _damageController.HullIntegrityMax;
+        //float hull_integrity_max = _damageableController.HullIntegrityMax;
         //_hullBarThickness = CalcBarThickness(hull_integrity_max);
         
-        //Debug.Log("hbc Awake " + _damageController.name + " _hullBarThickness: " + _hullBarThickness + ", _hullBarLength: " + _hullBarLength);
-
-        // Energy not yet implemented -- zero for now
-        //_energyIntegrityMax = 0f;
-        //_energyBarThickness    = 0f;
+        //Debug.Log("hbc Awake " + _damageableController.name + " _hullBarThickness: " + _hullBarThickness + ", _hullBarLength: " + _hullBarLength);
 
         if(!Application.isPlaying)
         {
@@ -55,26 +54,14 @@ public class HealthBarController : MonoBehaviour
             // Editor Time
             //
 
-            if(_damageController == null) 
-            {
-                _damageController = GetComponentInParent<DamageController>();
-            }
-            
-            CreateRectTransforms();
-
-            _hullBarThickness = CalcBarThickness(_damageController.HullIntegrityMax);
-            _hullBarLength = CalcBarLength(_damageController.HullIntegrity, _hullBarThickness);
-            Debug.Log("hbc " + _damageController.name + " Start  _hbt: " + _hullBarThickness + " _hbl: " + _hullBarLength);
-
-            return;
         }
 
         //
         // RunTime Only
         //
 
-        _damageController.OnDamaged   += TakeDamage;
-        _damageController.OnDestroyed += HandleDestroyed;
+        _damageableController.OnDamaged   += TakeDamage;
+        _damageableController.OnDestroyed += HandleDestroyed;
 
     }
 
@@ -88,36 +75,26 @@ public class HealthBarController : MonoBehaviour
             Destroy(_panel.gameObject);
         }
 
-        if (_damageController == null) return;
-        _damageController.OnDamaged   -= TakeDamage;
-        _damageController.OnDestroyed -= HandleDestroyed;
+        if (_damageableController == null) return;
+        _damageableController.OnDamaged   -= TakeDamage;
+        _damageableController.OnDestroyed -= HandleDestroyed;
     }
 
 
     private void Start()
     {
         //Debug.Log("hbc  Start");
-         //Debug.Log("hbc " + _damageController.name + " Start");
+         //Debug.Log("hbc " + _damageableController.name + " Start");
 
-        //CreateRectTransforms();
-        //UpdateValues();
-        //UpdateDraw();
-      
-
-         //Debug.Log("HealthBarController " + _damageController.name + " OnValidate");
-
-      if (HealthBarManager.Instance == null) return;
+        if(_damageableController == null) return;
+        if (HealthBarManager.Instance == null) return;
 
         HealthBarManager.Instance.Register(this);
         
-        //Debug.Log("Start " + _damageController.name + "");
-        _hullBarThickness = CalcBarThickness(_damageController.HullIntegrityMax);
-        _hullBarLength = CalcBarLength(_damageController.HullIntegrity, _hullBarThickness);
-        //Debug.Log("hbc Start " + _damageController.name + " _hbt: " + _hullBarThickness + ", _hbl: " + _hullBarLength);
+        _hullBarThickness = CalcBarThickness(_damageableController.HullIntegrityMax);
+        _hullBarLength = CalcBarLength(_damageableController.HullIntegrity, _hullBarThickness);
 
-        //SetVisible(true);
-        _isVisible = true;
-
+        _isVisible = false;
         
     }
 
@@ -125,38 +102,48 @@ public class HealthBarController : MonoBehaviour
     private float CalcBarThickness(float integrityMax)
     {
         float num_steps = 1f + Mathf.Floor(integrityMax / THICKNESS_STEP);
-        return num_steps * THICKNESS_SCALE;
+        return (num_steps * THICKNESS_SCALE) + 0f;
     }
+
 
     private float CalcBarLength(float integrity, float barThickness)
     {
         //if (barThickness <= 0f) return 0f;
-        return integrity * LENGTH_SCALE / barThickness;
+        return (integrity * LENGTH_SCALE / barThickness) + 0f;
     }
 
 
      private void CreateRectTransforms()
     {
-        //Debug.Log("HealthBarController " + _damageController.name + " CreateRectTransforms  hbm.i: " + HealthBarManager.Instance);
+        //Debug.Log("HealthBarController " + _damageableController.name + " CreateRectTransforms  hbm.i: " + HealthBarManager.Instance);
 
-        Canvas canvas;
+        //Canvas canvas;
 
-        if (HealthBarManager.Instance)
+        if (HealthBarManager.Instance == null)
         {
-            canvas = HealthBarManager.Instance.Canvas;
+            Debug.LogError("HealthBarController  >  HealthBarManager.Instance  REQUIRED." );
         }
+
+        if(_canvas == null)
+        {
+            _canvas = HealthBarManager.Instance.Canvas;
+        }
+            
+
+        /*
         else
         {
             GameObject canvas_go = GameObject.Find("WorldCanvas");
             canvas = canvas_go.GetComponent<Canvas>();
         }
+        */
 
-        //Debug.Log("HealthBarController " + _damageController.name + " CreateRectTransforms  canvas: " + canvas);
+        //Debug.Log("HealthBarController " + _damageableController.name + " CreateRectTransforms  canvas: " + canvas);
 
 
         // Panel to hold bars
-        GameObject panel_go = new GameObject("HealthBarPanel_" + _damageController.name);
-        panel_go.transform.SetParent(canvas.transform, false);
+        GameObject panel_go = new GameObject("HealthBarPanel_" + _damageableController.name);
+        panel_go.transform.SetParent(_canvas.transform, false);
         _panel = panel_go.AddComponent<RectTransform>();
 
         //_hullBarBg      = CreateBar("HullBg",       Color.black,                _panel);
@@ -184,21 +171,31 @@ public class HealthBarController : MonoBehaviour
 
     public void UpdateDraw(Camera cam, float camScale)
     {
-        if (_damageController == null) return;
+        //Debug.Log("hbc " + _damageableController.name + ", UpdateDraw start");
 
-        if (_isVisible == false) return;
+        if (_damageableController == null) return;
 
-        if(_panel == null)
+        //if (_isVisible == false) return;
+
+        if (_isVisible == true)
         {
-            CreateRectTransforms();
+            if(_panel == null)
+            {
+                CreateRectTransforms();
+            }
+        }
+        
+        if (_panel == null)
+        {
+            return;
         }
 
-        //Debug.Log("hbc " + _damageController.name + ", UpdateDraw  cam: " + cam + ", camScale: " + camScale + "_panel: " + _panel);
-
+        //Debug.Log("hbc " + _damageableController.name + ", UpdateDraw  cam: " + cam + ", camScale: " + camScale + "_panel: " + _panel);
+        
         _panel.gameObject.SetActive(_isVisible);
-
+        
         // Update bar sizes
-        //float bar_length = CalcBarLength(_damageController.HullIntegrity, _hullBarThickness);
+        //float bar_length = CalcBarLength(_damageableController.HullIntegrity, _hullBarThickness);
 
         
         // Hide if too small to read
@@ -212,7 +209,7 @@ public class HealthBarController : MonoBehaviour
         float scaled_thickness  = _hullBarThickness * camScale * DRAW_SCALE;
         float scaled_length     = _hullBarLength * camScale * DRAW_SCALE;
 
-        //if(_damageController.name == "cirrus")
+        //if(_damageableController.name == "cirrus")
         //Debug.Log(" " + name + " scaled_thickness: " + scaled_thickness + ", scaled_length: " + scaled_length);
 
         _hullBarFill.sizeDelta  = new Vector2(scaled_length, scaled_thickness);
@@ -222,7 +219,7 @@ public class HealthBarController : MonoBehaviour
         //_hullBarBg.anchoredPosition = new Vector2(-bg_padding * 0.5f,       0f);
 
         // Convert world pos to screen pos
-        Vector3 screen_pos = cam.WorldToScreenPoint(_damageController.transform.position);
+        Vector3 screen_pos = cam.WorldToScreenPoint(_damageableController.transform.position);
 
         // Hide if behind camera
         //if (screen_pos.z < 0f)
@@ -233,43 +230,16 @@ public class HealthBarController : MonoBehaviour
 
         _panel.position = screen_pos;
 
-        
+        //Debug.Log("hbc " + _damageableController.name + ", UpdateDraw start");
     }
-
-
-/*
-    private void SetLocalPos_byColliderBounds()
-    {
-        // Offset above object proportional to collider bounds
-        Collider col = _damageController.GetComponent<Collider>();
-        if (col == null) return;
-
-        Bounds col_bounds = col.bounds;
-        float col_bounds_avg = (col_bounds.size.x + col_bounds.size.y) * 0.5f;
-        
-        float local_pos_y =  col_bounds_avg * POS_OFFSET_BOUNDS_SCALE;
-        transform.localPosition = new Vector3(0f, local_pos_y, 0f);
-    }
-    */
-
-
-/*
-    private void UpdateBars()
-    {
-        float hull_length = CalcBarLength(_damageController.HullIntegrity, _hullBarThickness);
-
-        _hullBarFill.sizeDelta  = new Vector2(hull_length,              _hullBarThickness);
-        //_hullBarBg.sizeDelta    = new Vector2(hull_length + 0.05f,      _hullBarThickness + 0.05f);
-
-        // Energy bar update goes here when energy system is re-enabled
-    }
-    */
 
 
     private void TakeDamage(float hullDamage)
     {
+        //Debug.Log("HBC " + >> get parent go + " TakeDamage: " + hullDamage);
+
         //UpdateValues();
-        _hullBarLength = CalcBarLength(_damageController.HullIntegrity, _hullBarThickness);
+        _hullBarLength = CalcBarLength(_damageableController.HullIntegrity, _hullBarThickness);
         //
         // Impliment here > list of bar segments showing changes in health, that fade over time.
         //
@@ -279,16 +249,9 @@ public class HealthBarController : MonoBehaviour
         // Energy bar update goes here when energy system is re-enabled
 
         //SetVisible(true);
+        _isVisible = true;
         //_hideTimer = HIDE_DELAY;
     }
-
-/*
-    private void UpdateValues()
-    {
-        float hull_bar_length = CalcBarLength(_damageController.HullIntegrity, _hullBarThickness);
-        _hullBarFill.sizeDelta  = new Vector2(hull_bar_length, _hullBarThickness);
-    }
-    */
 
 
     private void HandleDestroyed(float hullDamage)
@@ -296,44 +259,6 @@ public class HealthBarController : MonoBehaviour
         //SetVisible(false);
         _isVisible = false;
     }
-
-/*
-    private void Update()
-    {
-        if (_isVisible == false) return;
-        _hideTimer -= Time.deltaTime;
-        if (_hideTimer <= 0f)
-            SetVisible(false);
-    }
-*/
-
-/*
-    private void SetVisible(bool visible)
-    {
-        _isVisible = visible;
-
-        //if(_panel != null){
-         //   _panel.gameObject.SetActive(visible;
-        //}
-    }
-    */
-
-/*
-    public void SetSelected(bool isSelected)
-    {
-        if (isSelected == true)
-        {
-            SetVisible(true);
-            _hideTimer = float.MaxValue; // stay visible while selected
-        }
-        else
-        {
-            _hideTimer = HIDE_DELAY; // resume normal hide timer
-        }
-
-    }
-*/
-
    
 
 }

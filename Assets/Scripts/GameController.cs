@@ -8,7 +8,7 @@ public class GameController : MonoBehaviour
     [SerializeField] private CameraController _cameraController;
     [SerializeField] private InputController _inputController;
     [SerializeField] private DynamicObjectController _playerShip;
-    [SerializeField] private SpawnController _spawnController;
+    //[SerializeField] private SpawnController _spawnController;
 
     [SerializeField] private Vector3 _worldGravity;
     
@@ -30,7 +30,7 @@ public class GameController : MonoBehaviour
         if(_cameraController == null) { Debug.LogError("CameraController not set."); }
         if(_inputController == null) { Debug.LogError("InputController not set."); }
         if(_playerShip == null) { Debug.LogError("PlayerShip not set."); }
-        if(_spawnController == null) { Debug.LogError("SpawnController not set."); }
+        //if(_spawnController == null) { Debug.LogError("SpawnController not set."); }
 
     }
 
@@ -40,19 +40,28 @@ public class GameController : MonoBehaviour
         if (!Application.isPlaying) return;
         // Runtime Only
     
-            if (WorldSphereController.Instance != null)
+            if (WorldSurfaceSphereController.Instance != null)
             {
-                WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged; // avoid double
-                WorldSphereController.Instance.OnRadiusChanged += HandleRadiusChanged;
+                WorldSurfaceSphereController.Instance.OnGameplayRadiusChanged -= HandleGameplayRadiusChanged;
+                WorldSurfaceSphereController.Instance.OnGameplayRadiusChanged += HandleGameplayRadiusChanged;
+
+                WorldSurfaceSphereController.Instance.OnGraphicRadiusChanged_inner -= HandleGraphicRadiusChanged_inner;
+                WorldSurfaceSphereController.Instance.OnGraphicRadiusChanged_inner += HandleGraphicRadiusChanged_inner;
+
+                WorldSurfaceSphereController.Instance.OnGraphicRadiusChanged_outer -= HandleGraphicRadiusChanged_outer;
+                WorldSurfaceSphereController.Instance.OnGraphicRadiusChanged_outer += HandleGraphicRadiusChanged_outer;
+
             }
             
         //
         // Initialise controllers and managers
         //
 
-        _cameraController.SetLookTarget(WorldSphereController.Instance.transform);
+        _cameraController.SetLookTarget(WorldSurfaceSphereController.Instance.transform);
         _cameraController.SetFollowTarget(_playerShip.transform);
-        _cameraController.SetWorldSurfaceRadius(WorldSphereController.Instance.Radius);
+        _cameraController.SetWorldGameplayRadius(WorldSurfaceSphereController.Instance.GameplayRadius);
+        _cameraController.SetWorldGraphicRadiusInner(WorldSurfaceSphereController.Instance.GraphicRadiusInner);
+        _cameraController.SetWorldGraphicRadiusOuter(WorldSurfaceSphereController.Instance.GraphicRadiusOuter);
 
         BillboardManager.Instance.SetCamera(_cameraController.transform);
         //Debug.Log("GameController Start --_cameraController: " + _cameraController);
@@ -68,7 +77,8 @@ public class GameController : MonoBehaviour
 
         Physics.gravity = new Vector3(_worldGravity.x, _worldGravity.y, _worldGravity.z);
 
-        _spawnController.SpawnAsteroids(numAsteroids);
+        //_spawnController.SpawnAsteroids(numAsteroids);
+        SpawnController.Instance.SpawnAsteroids(numAsteroids);
 
         if (_playerShip)
         {
@@ -103,9 +113,11 @@ public class GameController : MonoBehaviour
         //
         #if UNITY_EDITOR
         //
-            if (WorldSphereController.Instance)
+            if (WorldSurfaceSphereController.Instance)
             {
-                WorldSphereController.Instance.OnRadiusChanged += HandleRadiusChanged;
+                WorldSurfaceSphereController.Instance.OnGameplayRadiusChanged += HandleGameplayRadiusChanged;
+                WorldSurfaceSphereController.Instance.OnGraphicRadiusChanged_inner += HandleGraphicRadiusChanged_inner;
+
             }
         //
         #endif
@@ -118,29 +130,32 @@ public class GameController : MonoBehaviour
         //
         #if UNITY_EDITOR
         //
-            if (WorldSphereController.Instance)
+            if (WorldSurfaceSphereController.Instance)
             {
-                WorldSphereController.Instance.OnRadiusChanged -= HandleRadiusChanged;
+                WorldSurfaceSphereController.Instance.OnGameplayRadiusChanged -= HandleGameplayRadiusChanged;
+                WorldSurfaceSphereController.Instance.OnGraphicRadiusChanged_inner -= HandleGraphicRadiusChanged_inner;
+                WorldSurfaceSphereController.Instance.OnGraphicRadiusChanged_outer -= HandleGraphicRadiusChanged_outer;
             }
         //
         #endif
         //
     }
-    //
-    private void HandleRadiusChanged(float newRadius)
+    
+
+    private void HandleGameplayRadiusChanged(float newGameplayRadius)
     {
         //Debug.Log("GameController HandleRadiusChanged: " + newRadius);
         
-        _cameraController.SetWorldSurfaceRadius(newRadius);
+        _cameraController.SetWorldGameplayRadius(newGameplayRadius);
         
         // !! temp hack - repositons ships container when world sphere radius change.
         //
         GameObject ships_container = GameObject.Find("Ships");
         Transform sct = ships_container.transform;
-        Vector3 ships_container_normal = WorldSphereController.Instance.CalcSurfaceNormal(sct.position);
+        Vector3 ships_container_normal = WorldSurfaceSphereController.Instance.CalcSurfaceNormal(sct.position);
 
         float offset = 10;
-        Vector3 new_pos = ships_container_normal * (newRadius + offset);
+        Vector3 new_pos = ships_container_normal * (newGameplayRadius + offset);
 
         //Debug.Log("> newRadius: " + newRadius + ", ships pos: " + sct.position + ", new pos: " + new_pos);
 
@@ -149,5 +164,15 @@ public class GameController : MonoBehaviour
         // !!
         
     }
+
+    private void HandleGraphicRadiusChanged_inner(float val)
+    {
+        Debug.Log("GameController HandleGraphicRadiusChanged_inner: " + val);
+    } 
+
+    private void HandleGraphicRadiusChanged_outer(float val)
+    {
+        Debug.Log("GameController HandleGraphicRadiusChanged_outer: " + val);
+    } 
 
 }
