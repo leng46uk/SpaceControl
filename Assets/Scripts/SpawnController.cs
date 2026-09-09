@@ -15,6 +15,12 @@ public class SpawnController : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
 
         if(_spawnableItemsContainer == null)
@@ -106,25 +112,43 @@ public class SpawnController : MonoBehaviour
 
     public DynamicObjectController[] SpawnAsteroids(int num)//, bool randomLinVel = true, bool randomAngVel = true)
     {
-        string name = "Asteroid";
-        SpawnableData spawnableData;
-        if (_spawnableDataByName.TryGetValue(name, out spawnableData) == false) 
-        {
-            return null;
-        }
-        DynamicObjectController[] asteroids = SpawnObjects_posType(num, spawnableData, SpawnPositionType.RandomWorld);
-        //Debug.Log("SpawnAsteroides: " + spawnName + ", pos: " + pos);
+        string cat_name = "Asteroid";
+        SpawnPositionType spawn_pos_type = SpawnPositionType.RandomWorld;
+        DynamicObjectController[] asteroids = SpawnObjects_byCategoryName(cat_name, num, spawn_pos_type);
         return asteroids;
     }
 
 
-    public DynamicObjectController[] SpawnObjects_posType(int num, SpawnableData spawnableData, SpawnPositionType posType, GameObject spawnParent = null)
+    public DynamicObjectController[] SpawnAsteroidFragments(int num)
+    {
+        string cat_name = "AsteroidFragment";
+        SpawnPositionType spawn_pos_type = SpawnPositionType.RandomWorld;
+        DynamicObjectController[] asteroids = SpawnObjects_byCategoryName(cat_name, num, spawn_pos_type);
+        return asteroids;
+    }
+
+
+    public DynamicObjectController[] SpawnObjects_byCategoryName(string catName, int num, SpawnPositionType posType)
+    {    
+        //Debug.Log("SpawnAsteroides: " + spawnName + ", pos: " + pos);
+        SpawnableData spawnableData;
+        if ( _spawnableDataByName.TryGetValue(catName, out spawnableData) == false )
+        {
+            Debug.LogError("SC SpawnObjects_byCategoryName: " + catName + " --not found !");
+            return null;
+        }
+        DynamicObjectController[] spawned_objects = SpawnObjects(num, spawnableData, posType);
+        return spawned_objects;
+    }
+
+
+    public DynamicObjectController[] SpawnObjects(int num, SpawnableData spawnableData, SpawnPositionType posType, GameObject spawnParent = null)
     {
         //Debug.Log("SpawnController SpawnObjects_byCategory  --categoryName: " + categoryName + ", num: " + num);
         DynamicObjectController[] batch = new DynamicObjectController[num];
         for (int i = 0; i < num; i++)
         {
-            DynamicObjectController spawned_doc_i = SpawnObject_posType(spawnableData, posType, spawnParent);
+            DynamicObjectController spawned_doc_i = SpawnObject(spawnableData, posType, spawnParent);
             //Debug.Log("> i: " + i + ",  spawned_doc_i: " + spawned_doc_i.name);
             batch[i] = spawned_doc_i;
         }
@@ -132,7 +156,7 @@ public class SpawnController : MonoBehaviour
     }
 
     
-    public DynamicObjectController SpawnObject_posType(SpawnableData spawnableData, SpawnPositionType posType, GameObject spawnParent = null)
+    public DynamicObjectController SpawnObject(SpawnableData spawnableData, SpawnPositionType posType, GameObject spawnParent = null)
     {
         //Debug.Log("SpawnObject_byCategoryName --_spawnCategoriesByName: " + catName + "  start");
 
@@ -168,9 +192,23 @@ public class SpawnController : MonoBehaviour
 
         // >>
         // >>
-        DynamicObjectController spawned_doc = SpawnObject(prefab_doc, spawn_name, pos, rot, lin_vel, ang_vel_rad, container);
+        DynamicObjectController spawned_doc = SpawnPrefab(prefab_doc, spawn_name, pos, rot, lin_vel, ang_vel_rad, container);
         // >>
         // >>
+
+        DamageableController spawned_dc = spawned_doc.GetComponent<DamageableController>();
+        if(spawned_dc == null)
+        {
+            Debug.LogError("SpawnObject_posType spawnableData: " + spawnableData + " --DamageableController not found !");
+        } else {
+            spawned_dc.SetHullIntegrityInitial(spawnableData.HullIntegrity);
+            spawned_dc.SetHullIntegrity(spawnableData.HullIntegrity);
+            spawned_dc.SetHullIntegrityMax(spawnableData.HullIntegrity);
+            //
+            spawned_dc.SetContactDamage(spawnableData.ContactDamage);
+            spawned_dc.SetCollisionDamageScale(spawnableData.CollisionDamageScale);
+            
+        }
 
         _spawnCounts[spawnableData.Name] += 1;        
         //Debug.Log("SpawnObject_byCategory[" + cat_index + "]: " + categoryName + "  >  " + _categorySpawnCounts[cat_index]);
@@ -178,7 +216,7 @@ public class SpawnController : MonoBehaviour
     }
 
 
-    private DynamicObjectController SpawnObject(DynamicObjectController prefab_doc, string spawnName, Vector3 pos, Quaternion rot, 
+    private DynamicObjectController SpawnPrefab(DynamicObjectController prefab_doc, string spawnName, Vector3 pos, Quaternion rot, 
      Vector3 linVel, Vector3 angVel_rad, Transform spawnContainer)
     {
         if(prefab_doc == null)
@@ -198,7 +236,8 @@ public class SpawnController : MonoBehaviour
         spawned_rb.linearVelocity = linVel;
         spawned_rb.angularVelocity = angVel_rad;
 
-        WorldSurfaceManager.Instance.Register(spawned_doc);  
+        // Note: DynamicObjectController.OnEnable() already registered this with WorldSurfaceManager
+        // synchronously during Instantiate() above -- do not re-register here (was double-constraining).
         return spawned_doc;
     }
 

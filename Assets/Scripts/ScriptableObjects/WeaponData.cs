@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "WeaponData", menuName = "Scriptable Objects/WeaponData")]
+[CreateAssetMenu(fileName = "WeaponData", menuName = "Scriptable Objects/Weapon")]
 public class WeaponData : ScriptableObject
 {
     // ! Not keep weapon mount [/shot spawn] pos and dir here  >  is held on the weapon transform.

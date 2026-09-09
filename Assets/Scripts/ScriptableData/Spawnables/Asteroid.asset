@@ -20,9 +20,9 @@ MonoBehaviour:
   SpeedAngularMin: 0
   SpeedAngularMax: 100
   SpeedAngularDir: 0
-  Mass: 1
-  ContactDamage: 0
-  CollisionDamageScale: 1
+  Mass: 5
   Range: -1
   Lifetime: -1
-  HullIntegrity: 50
+  HullIntegrity: 10
+  ContactDamage: 0
+  CollisionDamageScale: 1

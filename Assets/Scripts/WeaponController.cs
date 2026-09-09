@@ -81,7 +81,7 @@ public class WeaponController : MonoBehaviour
         if(_weaponData.ReloadDuration == -1)  return -1;
 
         if(_weaponData.ReloadEnergyCost == 0)  return 0;
-        if(_weaponData.ReloadDuration == 0) return _weaponData.AmmoRegenEnergyCost;
+        if(_weaponData.ReloadDuration == 0) return _weaponData.ReloadEnergyCost;
         
         float weapon_reload_power_consumption = _weaponData.ReloadEnergyCost * ENERGY_POWER_TIME_FACTOR / _weaponData.ReloadDuration;
         return weapon_reload_power_consumption;
@@ -179,7 +179,7 @@ public class WeaponController : MonoBehaviour
         if(_weaponData.ReloadDuration == -1) return;    // -1 = Does not reload.
                 
         float time_remaining = _weaponData.ReloadDuration - _reloadTimer;
-        float energy_required = time_remaining * _reloadPowerConsumption * ENERGY_POWER_TIME_FACTOR;
+        float energy_required = time_remaining * _reloadPowerConsumption;   // _reloadPowerConsumption already includes ENERGY_POWER_TIME_FACTOR (see CalcReloadPowerConsumption)
 
         float energy_instant = _reloadPowerConsumption * Time.fixedDeltaTime;
         if(energy_instant > energy_required)

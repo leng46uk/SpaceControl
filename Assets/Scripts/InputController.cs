@@ -22,15 +22,15 @@ public class InputController : MonoBehaviour
     {
         _inputActions = new InputSystem_Actions(); 
 
-        var inputActions_ship = _inputActions.Ship;
-        _actionThrustForward = inputActions_ship.ThrustForward;
-        _actionThrustBack  = inputActions_ship.ThrustBack;
-        _actionTurnCW = inputActions_ship.TurnCW;
-        _actionTurnCCW = inputActions_ship.TurnCCW;
-        _actionThrustLeft = inputActions_ship.ThrustLeft;
-        _actionThrustRight = inputActions_ship.ThrustRight;
-        _actionFirePrimary = inputActions_ship.FirePrimary;
-        _actionFireSecondary = inputActions_ship.FireSecondary;
+        var ias = _inputActions.Ship;
+        _actionThrustForward = ias.ThrustForward;
+        _actionThrustBack  = ias.ThrustBack;
+        _actionTurnCW = ias.TurnCW;
+        _actionTurnCCW = ias.TurnCCW;
+        _actionThrustLeft = ias.ThrustLeft;
+        _actionThrustRight = ias.ThrustRight;
+        _actionFirePrimary = ias.FirePrimary;
+        _actionFireSecondary = ias.FireSecondary;
 
     }
 
@@ -74,16 +74,14 @@ public class InputController : MonoBehaviour
         //if (Input.GetKey(KeyCode.Keypad6) || Input.GetKey(KeyCode.D) )
         if ( _actionTurnCW.IsPressed() )
         {
-          //_ship.TurnClockwise();
-          _ship.InputTurnClockwise(1f);
-        } 
+          _ship.SetThrusterInput(ThrusterType.TurnCW, 1f);
+        }
 
         //if (Input.GetKey(KeyCode.Keypad4) || Input.GetKey(KeyCode.A) )
         if ( _actionTurnCCW.IsPressed() )
         {
-          //_ship.TurnWiddershins();
-          _ship.InputTurnWiddershins(1f);
-        } 
+          _ship.SetThrusterInput(ThrusterType.TurnCCW, 1f);
+        }
 
     }
 
@@ -94,29 +92,25 @@ public class InputController : MonoBehaviour
         //if (Input.GetKey( KeyCode.Keypad8) || Input.GetKey(KeyCode.W) )
         if ( _actionThrustForward.IsPressed() )
         {
-            //_ship.ThrustForward();
-            _ship.InputThrustForward(1f);
+            _ship.SetThrusterInput(ThrusterType.Forward, 1f);
         }
 
         //if (Input.GetKey(KeyCode.Keypad2) || Input.GetKey(KeyCode.S) )
         if ( _actionThrustBack.IsPressed() )
         {
-            //_ship.ThrustBack();
-            _ship.InputThrustBack(1f);
+            _ship.SetThrusterInput(ThrusterType.Back, 1f);
         }
 
         //if (Input.GetKey(KeyCode.Keypad7) || Input.GetKey(KeyCode.Q) )
         if ( _actionThrustLeft.IsPressed() )
         {
-            //_ship.ThrustLeft();
-            _ship.InputThrustLeft(1f);
+            _ship.SetThrusterInput(ThrusterType.Left, 1f);
         }
 
         //if (Input.GetKey( KeyCode.Keypad9) || Input.GetKey(KeyCode.E) )
         if ( _actionThrustRight.IsPressed() )
         {
-           //_ship.ThrustRight();
-           _ship.InputThrustRight(1f);
+           _ship.SetThrusterInput(ThrusterType.Right, 1f);
         }
 
     }

@@ -9,8 +9,9 @@ public class HealthBarController : MonoBehaviour
     private const float THICKNESS_SCALE     = 02.02f;
     private const float THICKNESS_STEP      = 100f;
     private const float POS_OFFSET_BOUNDS_SCALE   = 1.0f;
-    private Vector2 POS_ANCHOR = new Vector2(0.5f, 0.04f);
-    private const float HIDE_DELAY          = 5f;
+    private Vector2 POS_ANCHOR = new Vector2(0.5f, 0.02f);
+
+    //private const float HIDE_DELAY          = 5f;
 
     private DamageableController    _damageableController;
 
@@ -26,10 +27,11 @@ public class HealthBarController : MonoBehaviour
     //private float   _hullIntegrityMax;
     //private float   _energyIntegrityMax;
     //private float   _hideTimer;
-    private bool    _isVisible = true;
+    private bool    _isActive = true;
 
     private static Canvas _canvas;
 
+    private DynamicObjectController _doc;   // !! Currently only used for dev  >  healthBarController draw flag
 
 
     private void Awake()
@@ -48,6 +50,13 @@ public class HealthBarController : MonoBehaviour
         
         //Debug.Log("hbc Awake " + _damageableController.name + " _hullBarThickness: " + _hullBarThickness + ", _hullBarLength: " + _hullBarLength);
 
+        _doc = GetComponentInParent<DynamicObjectController>();
+        if (_doc == null)
+        {
+            Debug.Log("HealthBarController " + name + " DynamicObjectController not found !");
+            return;
+        }
+
         if(!Application.isPlaying)
         {
             //
@@ -56,12 +65,18 @@ public class HealthBarController : MonoBehaviour
 
         }
 
-        //
-        // RunTime Only
-        //
+        if(Application.isPlaying)
+        {
+            //
+            // RunTime
+            //
 
-        _damageableController.OnDamaged   += TakeDamage;
-        _damageableController.OnDestroyed += HandleDestroyed;
+            _damageableController.OnDamaged   += TakeDamage;
+            _damageableController.OnDestroyed += HandleDestroyed;
+
+        }
+
+
 
     }
 
@@ -94,7 +109,7 @@ public class HealthBarController : MonoBehaviour
         _hullBarThickness = CalcBarThickness(_damageableController.HullIntegrityMax);
         _hullBarLength = CalcBarLength(_damageableController.HullIntegrity, _hullBarThickness);
 
-        _isVisible = false;
+        _isActive = false;
         
     }
 
@@ -128,18 +143,8 @@ public class HealthBarController : MonoBehaviour
         {
             _canvas = HealthBarManager.Instance.Canvas;
         }
-            
-
-        /*
-        else
-        {
-            GameObject canvas_go = GameObject.Find("WorldCanvas");
-            canvas = canvas_go.GetComponent<Canvas>();
-        }
-        */
 
         //Debug.Log("HealthBarController " + _damageableController.name + " CreateRectTransforms  canvas: " + canvas);
-
 
         // Panel to hold bars
         GameObject panel_go = new GameObject("HealthBarPanel_" + _damageableController.name);
@@ -175,9 +180,11 @@ public class HealthBarController : MonoBehaviour
 
         if (_damageableController == null) return;
 
-        //if (_isVisible == false) return;
+        //if (_isActive == false) return;
 
-        if (_isVisible == true)
+        //bool is_visible = _doc.
+
+        if (_isActive == true)
         {
             if(_panel == null)
             {
@@ -192,7 +199,7 @@ public class HealthBarController : MonoBehaviour
 
         //Debug.Log("hbc " + _damageableController.name + ", UpdateDraw  cam: " + cam + ", camScale: " + camScale + "_panel: " + _panel);
         
-        _panel.gameObject.SetActive(_isVisible);
+        _panel.gameObject.SetActive(_isActive);
         
         // Update bar sizes
         //float bar_length = CalcBarLength(_damageableController.HullIntegrity, _hullBarThickness);
@@ -249,7 +256,7 @@ public class HealthBarController : MonoBehaviour
         // Energy bar update goes here when energy system is re-enabled
 
         //SetVisible(true);
-        _isVisible = true;
+        _isActive = true;
         //_hideTimer = HIDE_DELAY;
     }
 
@@ -257,7 +264,7 @@ public class HealthBarController : MonoBehaviour
     private void HandleDestroyed(float hullDamage)
     {
         //SetVisible(false);
-        _isVisible = false;
+        _isActive = false;
     }
    
 

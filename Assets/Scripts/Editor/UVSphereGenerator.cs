@@ -11,7 +11,7 @@ public class UVSphereGenerator : ScriptableWizard
     public bool renderOutsideSurface = true;
 
     [Header("Output")]
-    public string meshName = "UVSphere";
+    public string meshName_prefix = "UVSphere";
     public bool assignToSelected = true;
 
     //[MenuItem("SpaceControl/Generate UV Sphere")]
@@ -24,7 +24,15 @@ public class UVSphereGenerator : ScriptableWizard
     void OnWizardCreate()
     {
         Mesh mesh = GenerateUVSphere(longitudeSegments, latitudeSegments, radius, renderOutsideSurface);
-        mesh.name = meshName;
+
+        string render_outside_inside_text = "renderOutsideSurface";
+        if(renderOutsideSurface == false)
+        {
+            render_outside_inside_text = "renderInsideSurface";
+        }
+        //
+        string mesh_name = "" + meshName_prefix + "_" + longitudeSegments + "x" + latitudeSegments + "_" + render_outside_inside_text;
+        mesh.name = mesh_name;
 
         // Ensure output folder exists
         if (!AssetDatabase.IsValidFolder("Assets/Meshes"))
@@ -32,7 +40,7 @@ public class UVSphereGenerator : ScriptableWizard
             AssetDatabase.CreateFolder("Assets", "Meshes");
         }
 
-        string assetPath = $"Assets/Meshes/{meshName}.asset";
+        string assetPath = $"Assets/Meshes/{mesh_name}.asset";
 
         // Overwrite if exists
         AssetDatabase.DeleteAsset(assetPath);
@@ -73,7 +81,7 @@ public class UVSphereGenerator : ScriptableWizard
         if (longitudeSegments < 3)  { errorString = "Longitude segments must be at least 3."; isValid = false; }
         if (latitudeSegments < 2)   { errorString = "Latitude segments must be at least 2.";  isValid = false; }
         if (radius <= 0f)           { errorString = "Radius must be greater than 0.";          isValid = false; }
-        if (string.IsNullOrWhiteSpace(meshName)) { errorString = "Mesh name cannot be empty."; isValid = false; }
+        if (string.IsNullOrWhiteSpace(meshName_prefix)) { errorString = "Mesh name cannot be empty."; isValid = false; }
     }
 
     static Mesh GenerateUVSphere(int lonSegs, int latSegs, float radius, bool normalsOnOutsideSurface)

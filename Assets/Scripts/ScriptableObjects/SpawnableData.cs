@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SpawnableData", menuName = "Scriptable Objects/SpawnableData")]
+[CreateAssetMenu(fileName = "SpawnableData", menuName = "Scriptable Objects/Spawnable")]
 public class SpawnableData : ScriptableObject
 {
     // public string Name --is auto-created field.

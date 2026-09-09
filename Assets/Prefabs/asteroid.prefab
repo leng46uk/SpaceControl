@@ -47,7 +47,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1133857067860418395}
   serializedVersion: 5
-  m_Mass: 0.2
+  m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -79,8 +79,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DynamicObjectController
   _sourceTextureDimensions: {x: 151, y: 156}
-  _imageScale: 1.1
-  _colliderScale_x: 0.94
+  _imageScale: 1.6
+  _colliderScale_x: 0.86
   _colliderScale_y: 0.8
   SpawnContainer: {fileID: 0}
 --- !u!135 &5385065646964298570
@@ -102,7 +102,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.78067
+  m_Radius: 1.0388801
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &4195205203509879864
 MonoBehaviour:
@@ -145,7 +145,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.661, y: 1.7160001, z: 1}
+  m_LocalScale: {x: 2.4160001, y: 2.496, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5649535832865422954}
@@ -249,7 +249,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.661, y: 1.7160001, z: 2}
+  m_LocalScale: {x: 2.4160001, y: 2.496, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4116475110932479528}

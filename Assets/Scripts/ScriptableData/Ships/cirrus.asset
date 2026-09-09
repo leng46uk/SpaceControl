@@ -12,16 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e84503251adf7600bb4e1277189daeba, type: 3}
   m_Name: cirrus
   m_EditorClassIdentifier: Assembly-CSharp::ShipData
-  ThrustersLinearForceScale: 8
   ThrustForward: 100
   ThrustBack: 40
-  ThrustSides: 40
+  ThrustLeft: 40
+  ThrustRight: 40
+  ThrustersLinearForceScale: 40
   TurnForce: 150
-  TurnForceScale: 1
+  TurnForceScale: 8
   EnergyInitial: 100
   EnergyMax: 104
   EnergyRechargeRate: 1
-  PhysicsMass: 12
+  Mass: 100
   HullIntegrityInitial: 100
   HullIntegrityMax: 110
   ContactDamage: 0

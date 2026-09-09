@@ -6,7 +6,7 @@ using UnityEditor;
 
 [ExecuteAlways]
 [RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(DamageableController))]
+//[RequireComponent(typeof(DamageableController))]
 public class DynamicObjectController : MonoBehaviour
 {
  
@@ -47,8 +47,6 @@ public class DynamicObjectController : MonoBehaviour
 
     private Transform _spawnContainer;      // For reference to SpawnController folders --for keep hierarchy tidy; for weapon shots and debris.
     public Transform SpawnContainer;
-    
-
     public void SetSpawnContainer(Transform val)
     {
         _spawnContainer = val;
@@ -71,6 +69,11 @@ public class DynamicObjectController : MonoBehaviour
 
 
     private Vector3 _editorLastPosition;
+
+
+    //private DamageableController _damageableController;
+    //private HealthBarController _healthBarController;
+
 
 
     private void Awake()
@@ -132,32 +135,40 @@ public class DynamicObjectController : MonoBehaviour
     {
         if (!Application.isPlaying)
         {
-            //
             #if UNITY_EDITOR
             //
-
             //
             #endif
-            //
+
             return;
         }
 
+        //
+        // Runtime Only
+        //
+
         if (WorldSurfaceManager.Instance == null)
         {
-            Debug.LogError("WorldSurfaceManager.Instance null !  cannot register DOC: " + transform.name);
+            Debug.LogError("DOC OnEnable WorldSurfaceManager.Instance null !  cannot register DOC: " + transform.name);
             return;
         }
 
         WorldSurfaceManager.Instance.Register(this);
-
         
     }
-
-
+    //
     private void OnDisable()
     {
         if (!Application.isPlaying) return;
-        if (WorldSurfaceManager.Instance == null) return;
+        //
+        // Run Time Only
+        //
+
+        if (WorldSurfaceManager.Instance == null)
+        {
+            //Debug.Log("DOC OnDisable: " + name + "  --WorldSurfaceManager.Instance null !");
+            return;
+        } 
        
         WorldSurfaceManager.Instance.Unregister(this);
     }
@@ -167,7 +178,9 @@ public class DynamicObjectController : MonoBehaviour
     {
         if (!Application.isPlaying)
         {
-            // Editor Time
+            //
+            // Editor Time Only
+            //
 
             ConstrainToWorldSurface_editor();
             return;
@@ -176,17 +189,24 @@ public class DynamicObjectController : MonoBehaviour
     }
 
     
+    #if UNITY_EDITOR
+    private bool _validateQueued;   // Guard so rapid inspector edits don't queue many delayCall lambdas.
+
     private void OnValidate()
     {
         // Delay to avoid Unity warning about SendMessage during OnValidate.
+        if (_validateQueued) return;
+        _validateQueued = true;
+
         UnityEditor.EditorApplication.delayCall += () =>
         {
+            _validateQueued = false;
             if (this == null) return;
             CacheSourceTextureDimensions();
             ApplyFitToTexture();
         };
     }
-    
+
     private void CacheSourceTextureDimensions()
     {
         if (_quad == null) _quad = transform.Find("Quad");
@@ -213,6 +233,10 @@ public class DynamicObjectController : MonoBehaviour
 
     public void ApplyFitToTexture()
     {
+        //
+        // EDITOR TIME  use for making prefabs.
+        //
+
         // Defensive cache for editor timing
         if (_collider == null) SetSelfCollider();
         if (_quad == null) _quad = transform.Find("Quad");
@@ -234,6 +258,7 @@ public class DynamicObjectController : MonoBehaviour
         SetColliderSize(collider_size);
 
     }
+    #endif
 
 
     private void SetColliderSize(Vector3 val)
@@ -326,6 +351,8 @@ public class DynamicObjectController : MonoBehaviour
 //Debug.Log("ConstrainToWorldSurface_editor " + name + " end");
     }
 
+
+    
 
 
 }

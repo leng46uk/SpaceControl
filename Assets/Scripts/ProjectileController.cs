@@ -124,7 +124,7 @@ public class ProjectileController : MonoBehaviour
 
     private void UpdateRange()
     {
-        float world_radius = WorldSurfaceSphereController.Instance.GameplayRadius;
+        float world_radius = WorldSurfaceSphereController.Instance.Radius;
         float surface_arc_travelled = UtilitiesMathSpherical.SurfaceArcLength(_selfRb.position, _spawnPos, world_radius);
 
         //

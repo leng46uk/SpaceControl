@@ -1,14 +1,16 @@
 using UnityEngine;
 
 
-[CreateAssetMenu(fileName = "ShipData", menuName = "Scriptable Objects/ShipData")]
+[CreateAssetMenu(fileName = "ShipData", menuName = "Scriptable Objects/Ship")]
 public class ShipData : ScriptableObject
 {
-    public float ThrustersLinearForceScale = 10f;
+    
     [Header("Thruster Force Linear")]
     public float ThrustForward = 10f;
     public float ThrustBack = 4f;
-    public float ThrustSides = 4f;
+    public float ThrustLeft = 4f;
+    public float ThrustRight = 4f;
+    public float ThrustersLinearForceScale = 10f;
     
     [Header("Thruster Force Turn")]
     public float TurnForce = 100f;
@@ -20,7 +22,7 @@ public class ShipData : ScriptableObject
     public float EnergyRechargeRate = 1f;
 
     [Header("Physics")]
-    public float PhysicsMass = 100f;
+    public float Mass = 100f;
 
     [Header("Damageable")]
     public float HullIntegrityInitial = 10f;
@@ -30,5 +32,19 @@ public class ShipData : ScriptableObject
     public float ContactDamage = 0f;
     public float CollisionDamageScale = 1f;
 
-    
+
+    // Linear thruster force by type. Turn thrusters (TurnCW / TurnCCW) use TurnForce instead.
+    public float GetThrustForce(ThrusterType t)
+    {
+        switch (t)
+        {
+            case ThrusterType.Forward: return ThrustForward;
+            case ThrusterType.Back:    return ThrustBack;
+            case ThrusterType.Left:    return ThrustLeft;
+            case ThrusterType.Right:   return ThrustRight;
+            default:                   return 0f;
+        }
+    }
+
+
 }

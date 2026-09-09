@@ -10,7 +10,32 @@ public class BillboardController : MonoBehaviour
     public Transform Parent => _parent;
 
     private DynamicObjectController _parentDoc;
-    //public DynamicObjectController ParentDoc => _parentDoc;   // !!! only send/giving the _parentDoc.SurfaceNormal
+    public DynamicObjectController DynamicObjectController => _parentDoc;
+
+/*
+    private bool _renderFlag;
+    public bool RenderFlag()
+    {
+        return _renderFlag;
+    }
+    public void SetRenderFlag(bool val)
+    {
+        _renderFlag = val;
+        _quad.enabled = val;
+    }
+    */
+
+
+
+    private bool _isCameraSideFlag;
+    public bool IsCameraSide()
+    {
+        return _isCameraSideFlag;
+    }
+    public void SetIsCameraSideFlag(bool val)
+    {
+        _isCameraSideFlag = val;
+    }
 
 
     private void Awake()

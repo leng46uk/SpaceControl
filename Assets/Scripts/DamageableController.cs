@@ -5,9 +5,9 @@ using System.Collections;
 
 public class DamageableController : MonoBehaviour
 {
-    // 
-    // ! Not have a DamageableData scriptable object --damageabe values are set by ShipController, ProjectileController (etc.)
-    //
+    // !
+    // ! Not have a DamageableData scriptable object --damageabe values are set by ShipController, ProjectileController, (and potentially others)
+    // !
 
     private float _hullIntegrity;
     public float HullIntegrity => _hullIntegrity;
@@ -26,6 +26,9 @@ public class DamageableController : MonoBehaviour
     private bool _isDestroyedFlag;
     public bool IsDestroyedFlag => _isDestroyedFlag;
  
+    //
+    // Cause Damage
+    //
     private float _contactDamage;
     public float ContactDamage => _contactDamage;
     public void SetContactDamage(float val) => _contactDamage = val;
@@ -51,7 +54,7 @@ public class DamageableController : MonoBehaviour
 
 
 
-    public const float COLLISION_HULL_DAMAGE_SCALE_FACTOR = 0.1f;      
+    public const float COLLISION_HULL_DAMAGE_SCALE_FACTOR = 0.02f;      
     // Scale factor for to balance between > contact damage [instantaneous] vs physics-collision damage.
 
 
@@ -74,7 +77,7 @@ public class DamageableController : MonoBehaviour
 
     public void ReceiveDamage(float hullDamage)
     {
-        //Debug.Log("DamageableController " + name + " ReceiveDamage: " + hullDamage);
+        
 
         if (_isDestroyedFlag == true) return;
         if (_hullIntegrity < 0f) return;
@@ -98,6 +101,10 @@ public class DamageableController : MonoBehaviour
         if (_hullIntegrity <= 0f)
         {
             HandleDestroyed();
+        }
+        else
+        {
+            //Debug.Log("DamageableController " + name + " ReceiveDamage: " + hullDamage + ", _hullIntegrity: " + _hullIntegrity);
         }
 
         if(_hullIntegrity > _hullIntegrityMax)
@@ -149,7 +156,8 @@ public class DamageableController : MonoBehaviour
         var target_dc = collision.gameObject.GetComponent<DamageableController>();
         if (target_dc == null)
         {
-            Debug.LogError("" + name + " OnCollisionEnter  collision target_dc: " + collision.gameObject.name + " --DameageableController null !");
+            // Non-damageable collision (e.g. world surface, boundary geometry) -- nothing to damage, just ignore.
+            //Debug.Log("" + name + " OnCollisionEnter  non-damageable target: " + collision.gameObject.name);
             return;
         }
 
@@ -165,7 +173,7 @@ public class DamageableController : MonoBehaviour
         if (_collisionDamageScale != 0f)
         {
             float collision_damage = collision.impulse.magnitude * _collisionDamageScale * COLLISION_HULL_DAMAGE_SCALE_FACTOR;
-            //Debug.Log("DamageableController " + name + " OnCollisionEnter  target_dc: " + target_dc + ", con_dam: " + _contactDamage + ", col_dam: " + collision_damage);
+            //Debug.Log("DC oce: " + name + ", target: " + target_dc.name + " (hi: " + target_dc.HullIntegrity + ") con_dam: " + _contactDamage + ", col_dam: " + collision_damage);
             total_damage += collision_damage;
         }
 
@@ -183,15 +191,24 @@ public class DamageableController : MonoBehaviour
 
         // Disable collider immediately so no further collisions
         Collider collider = GetComponent<Collider>();
-        if (collider == null)
+        if (collider != null)
+        {
+            collider.enabled = false;
+        }
+        else
         {
             Debug.LogError("DamageableController " + name + " DestructionSequence  collider null !");
         }
-        collider.enabled = false;
 
         Transform quad = transform.Find("Quad");
-        MeshRenderer quad_meshRenderer = quad.GetComponent<MeshRenderer>();
-        quad_meshRenderer.enabled = false;
+        if (quad != null)
+        {
+            MeshRenderer quad_meshRenderer = quad.GetComponent<MeshRenderer>();
+            if (quad_meshRenderer != null)
+            {
+                quad_meshRenderer.enabled = false;
+            }
+        }
 
         OnDestroyed?.Invoke(_hullIntegrity);
         StartCoroutine( DestructionSequence() );

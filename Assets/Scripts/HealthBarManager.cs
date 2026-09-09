@@ -5,9 +5,19 @@ public class HealthBarManager : MonoBehaviour
 {
     public static HealthBarManager Instance { get; private set; }
 
-    public CameraController _cameraController { get; private set; }
+    private CameraController _cameraController;
     private Camera _cam;
-
+    public void SetCameraController(CameraController cc)
+    {
+        //Debug.Log("HealthBarManager SetCamera: " + cc);
+        _cameraController = cc;
+        if(_cameraController != null)
+        {
+            _cam = _cameraController.Camera;
+            if(_cam == null) Debug.LogError("hbm SetCameraController  --_cam null !");
+        }
+        
+    }
 
     //[SerializeField] private GameObject _screenCanvas_go;
     [SerializeField] private Canvas _screenSpaceCanvas;
@@ -48,18 +58,7 @@ public class HealthBarManager : MonoBehaviour
     }
 
 
-    public void SetCameraController(CameraController cc)
-    {
-        //Debug.Log("HealthBarManager SetCamera: " + cc);
-        _cameraController = cc;
-        if(_cameraController != null)
-        {
-            _cam = _cameraController.Camera;
-
-            if(_cam == null) Debug.LogError("hbm SetCameraController  --_cam null !");
-        }
-        
-    }
+    
     
 
     public void Register(HealthBarController hbc)
@@ -92,10 +91,18 @@ public class HealthBarManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        //Debug.Log("HealthBarManager LateUpdate  --start");
+        UpdateHealthBars();
+    }
+
+
+    private void UpdateHealthBars()
+    {
+        //Debug.Log("HealthBarManager UpdateHealthBars  --start");
         if (_cameraController == null) return;
 
+        //
         // Cull destroyed
+        //
         for (int i = _list.Count - 1; i >= 0; i--)
         {
             if (_list[i] == null)
@@ -105,7 +112,7 @@ public class HealthBarManager : MonoBehaviour
         //Camera cam = _cameraController.Camera;
         float cam_scale = _cameraController.CalcOrthoScale();           // Can be optimize chache value >>
         
-        //Debug.Log("hbm LateUpdate  _cameraController: " + _cameraController + ", cam_scale: " + cam_scale);
+        //Debug.Log("hbm UpdateHealthBars  _cameraController: " + _cameraController + ", cam_scale: " + cam_scale);
 
         foreach (HealthBarController hbc in _list)
         {
@@ -118,7 +125,9 @@ public class HealthBarManager : MonoBehaviour
             hbc.UpdateDraw(_cam, cam_scale);
         }
 
-        //Debug.Log("HealthBarManager LateUpdate  --end");
+        //Debug.Log("HealthBarManager UpdateHealthBars  --end");
     }
 
+
+    
 }

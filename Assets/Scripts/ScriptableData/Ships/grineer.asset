@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipData
   ThrustForward: 100
   ThrustBack: 40
-  ThrustSides: 40
-  ThrustScale: 10
-  TurnRate: 100
+  ThrustLeft: 40
+  ThrustRight: 40
+  ThrustersLinearForceScale: 10
+  TurnForce: 100
+  TurnForceScale: 1
   EnergyInitial: 100
   EnergyMax: 100
   EnergyRechargeRate: 10
-  PhysicsMass: 40
+  Mass: 40
   HullIntegrityInitial: 140
   HullIntegrityMax: 140
   ContactDamage: 0

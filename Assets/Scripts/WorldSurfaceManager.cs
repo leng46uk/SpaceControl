@@ -1,31 +1,41 @@
 using UnityEngine;
 using System.Collections.Generic;
-//using System.Linq;  // For IEnumerable Count
 
 
 public class WorldSurfaceManager : MonoBehaviour
 {
     public static WorldSurfaceManager Instance { get; private set; }
 
-    [SerializeField] private List<DynamicObjectController> _dynamicObjectsList;
+    private List<DynamicObjectController> _dynamicObjectsList;
 
 
     private void Awake()
     {
-        //Debug.Log("> WorldSurfaceManager Awake");
+        //Debug.Log("WorldSurfaceManager Awake");
+        
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        //
         Instance = this;
+
+        _dynamicObjectsList = new List<DynamicObjectController>();
 
     }
 
 
     private void Start()
-    { 
+    {
     }
 
 
     
     public void Register(IEnumerable<DynamicObjectController> docs)
     {
+        Debug.Log("WorldSurfaceManager Register --start");
+
         foreach (var doc in docs)
         {
             Register(doc);
@@ -35,13 +45,9 @@ public class WorldSurfaceManager : MonoBehaviour
     //
     public void Register(DynamicObjectController doc)
     {
+        //Debug.Log("WorldSurfaceManager Register --_dynamicObjectsList: " + _dynamicObjectsList);
+
         _dynamicObjectsList.Add(doc);
-
-        //if (doc.TryGetComponent<ShipController>(out var ship))
-        //{
-         //   ship.SetSurfaceController(_worldSurfaceSphereController);
-        //}
-
         //Debug.Log("WorldSurfaceManager RegisteredDynamicObject: " + doc.name);
     }
 
@@ -68,8 +74,9 @@ public class WorldSurfaceManager : MonoBehaviour
     {
         ConstrainDynamicObjectsToWorldSurface();
     }
-    //
-    public void ConstrainDynamicObjectsToWorldSurface()
+    
+    
+    private void ConstrainDynamicObjectsToWorldSurface()
     {
         // Cull destroyed objects.  
         for (int i = _dynamicObjectsList.Count - 1; i >= 0; i--)
@@ -91,6 +98,8 @@ public class WorldSurfaceManager : MonoBehaviour
 
     }
 
+
+    
 
 
 }

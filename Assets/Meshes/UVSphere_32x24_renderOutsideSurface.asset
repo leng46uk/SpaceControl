@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: UVSphere
+  m_Name: UVSphere_32x24_renderOutsideSurface
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2

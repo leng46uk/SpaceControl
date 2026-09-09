@@ -22,28 +22,31 @@ public class ShipController : MonoBehaviour
     private float _energy;      // Ship energy for weapons, engines, and special.
     public float Energy => _energy;
 
-    // Input trigger values --floats not bool because for to allown analogue input :D
-    private float _inputThrustForward;
-    private float _inputThrustBack;
-    private float _inputThrustLeft;
-    private float _inputThrustRight;
-    private float _inputTurnClockwise;
-    private float _inputTurnWiddershins;
+    // Input trigger values --floats not bool because for to allow analogue input :D
+    // Thruster inputs, indexed by (int)ThrusterType. Zeroed each frame in InputsToZero().
+    private static readonly ThrusterType[] ThrusterTypes = (ThrusterType[])System.Enum.GetValues(typeof(ThrusterType));
+    private readonly float[] _thrusterInputs = new float[ThrusterTypes.Length];
+
     private float _inputFirePrimary;
     private float _inputFireSecondary;
 
 
-    public void InputThrustForward(float val) => _inputThrustForward = val;   // 0..1
-    public void InputThrustBack(float val) => _inputThrustBack = val;   // 0..1
-    public void InputThrustLeft(float val) => _inputThrustLeft = val;   // 0..1
-    public void InputThrustRight(float val) => _inputThrustRight = val;   // 0..1
-    public void InputTurnClockwise(float val) => _inputTurnClockwise = val; // 0..1
-    public void InputTurnWiddershins(float val) => _inputTurnWiddershins = val; // 0..1
+    public void SetThrusterInput(ThrusterType t, float val) => _thrusterInputs[(int)t] = val;   // 0..1
+    public float GetThrusterInput(ThrusterType t) => _thrusterInputs[(int)t];
+
     public void InputFirePrimary(float val) => _inputFirePrimary = val; // 0..1
     public void InputFireSecondary(float val) => _inputFireSecondary = val; // 0..1
 
     private float _momentOfInertia;
     private const float MOMENT_OF_INERTIA_SCALE_FACTOR = 0.001f;
+
+
+    [SerializeField] private SpriteRenderer thrusterSpriteLeft;
+    [SerializeField] private SpriteRenderer thrusterSpriteRight;
+    [SerializeField] private SpriteRenderer thrusterSpriteForward;
+    [SerializeField] private SpriteRenderer thrusterSpriteBack;
+    [SerializeField] private SpriteRenderer thrusterSpriteTurnCW;
+    [SerializeField] private SpriteRenderer thrusterSpriteTurnCCW;
 
 
     private void Awake()
@@ -84,7 +87,7 @@ public class ShipController : MonoBehaviour
             return;
         }
 
-        _rb.mass = _shipData.PhysicsMass;
+        _rb.mass = _shipData.Mass;
         _momentOfInertia = CalcMomentOfInertia(_rb.mass, _doc.Collider, MOMENT_OF_INERTIA_SCALE_FACTOR);
 
         //
@@ -229,17 +232,17 @@ public class ShipController : MonoBehaviour
     {
         if(_shipData == null) return;
 
-        DoEnergyRegen();
+        UpdateEnergyRegen();
 
-        DoInputsThrustersLinear();
-        DoInputsThrustersTurn();
-        DoInputsFire();
-       
-        
+        ExecuteThrusterInputs();
+        ExecuteInputsWeaponsFire();
+
+        UpdateThrustersSprites();
+
     }
 
 
-    private void DoEnergyRegen()
+    private void UpdateEnergyRegen()
     {
         if(_shipData == null) return;
         
@@ -260,47 +263,51 @@ public class ShipController : MonoBehaviour
     }
 
 
-    private void DoInputsThrustersLinear()
+    private void ExecuteThrusterInputs()
     {
-        
-        if(_inputThrustForward != 0f)
+        for (int i = 0; i < ThrusterTypes.Length; i++)
         {
-            ThrustForward(_inputThrustForward);
+            float input = _thrusterInputs[i];
+            if (input != 0f)
+            {
+                ApplyThruster(ThrusterTypes[i], input);
+            }
         }
-
-        if(_inputThrustBack != 0f)
-        {
-            ThrustBack(_inputThrustBack);
-        }
-
-        if(_inputThrustLeft != 0f)
-        {
-            ThrustLeft(_inputThrustLeft);
-        }
-
-        if(_inputThrustRight != 0f)
-        {
-            ThrustRight(_inputThrustRight);
-        }
-
     }
 
 
-    private void DoInputsThrustersTurn()
+    private void ApplyThruster(ThrusterType t, float val)
     {
-        if(_inputTurnClockwise != 0f)
+        switch (t)
         {
-            TurnClockwise(_inputTurnClockwise);
+            case ThrusterType.TurnCW:
+                ApplyTurn( 1f * val * _shipData.TurnForce * _shipData.TurnForceScale / _momentOfInertia);
+                return;
+
+            case ThrusterType.TurnCCW:
+                ApplyTurn(-1f * val * _shipData.TurnForce * _shipData.TurnForceScale / _momentOfInertia);
+                return;
         }
 
-        if(_inputTurnWiddershins != 0f)
+        //
+        // Linear thrusters
+        //
+
+        Vector3 world_dir;
+        switch (t)
         {
-            TurnWiddershins(_inputTurnWiddershins);
+            case ThrusterType.Forward: world_dir =  transform.up;    break;
+            case ThrusterType.Back:    world_dir = -transform.up;    break;
+            case ThrusterType.Left:    world_dir = -transform.right; break;
+            case ThrusterType.Right:   world_dir =  transform.right; break;
+            default:                   return;
         }
 
+        float force_magnitude = val * _shipData.GetThrustForce(t) * _shipData.ThrustersLinearForceScale;
+        _rb.AddForce(world_dir.normalized * force_magnitude, ForceMode.Force);
     }
 
-    private void DoInputsFire()
+    private void ExecuteInputsWeaponsFire()
     {
         if(_inputFirePrimary != 0f)
         {
@@ -315,51 +322,24 @@ public class ShipController : MonoBehaviour
     }
 
 
-    private void ThrustForward(float val)
+    private void UpdateThrustersSprites()
     {
-        float force = val * _shipData.ThrustForward * _shipData.ThrustersLinearForceScale;
-        ApplyThrust(transform.up, force);
-    } 
-    //
-     private void ThrustBack(float val)
-    {
-        float force_magnitude = val * _shipData.ThrustBack * _shipData.ThrustersLinearForceScale;
-        ApplyThrust(-transform.up, force_magnitude);
-    } 
-    //
-     private void ThrustLeft(float val)
-    {
-        float force_magnitude = val * _shipData.ThrustSides * _shipData.ThrustersLinearForceScale;
-        ApplyThrust( (-1f *transform.right), force_magnitude);
-    } 
-    //
-     private void ThrustRight(float val)
-    {
-        float force_magnitude = val * _shipData.ThrustSides * _shipData.ThrustersLinearForceScale;
-        ApplyThrust( (1f * transform.right), force_magnitude);
-    } 
-    //
-    private void ApplyThrust(Vector3 localDir, float magnitude)
-    {
-        Vector3 force = localDir.normalized * magnitude;
-        _rb.AddForce(force, ForceMode.Force);
+        /*
+        if(thrusterSpriteForward != null)
+        {
+            if(GetThrusterInput(ThrusterType.Forward) == 0.0f)
+            {
+                thrusterSpriteForward.enabled = false;
+            }
+            else
+            {
+                thrusterSpriteForward.enabled = true;
+            }
+        }
+        */
     }
 
 
-    private void TurnClockwise(float val)
-    {
-        //float turn = 1f * val * _shipData.TurnRate;
-        float turn = 1f * val * _shipData.TurnForce * _shipData.TurnForceScale /  _momentOfInertia;
-        ApplyTurn(turn);
-    }     
-    //
-    private void TurnWiddershins(float val)
-    {
-        //float turn = -1f * val * _shipData.TurnRate;
-        float turn = -1f * val * _shipData.TurnForce * _shipData.TurnForceScale / _momentOfInertia;
-        ApplyTurn(turn);
-    }
-    //
     private void ApplyTurn(float turnVal)
     {
         Vector3 surface_normal = _doc.SurfaceNormal;
@@ -374,6 +354,8 @@ public class ShipController : MonoBehaviour
         Quaternion target_rotation = rotation_delta * _rb.rotation;
         _rb.MoveRotation(target_rotation);
     }
+
+
 
     
     private void FirePrimary()
@@ -405,17 +387,10 @@ public class ShipController : MonoBehaviour
     //
     private void InputsToZero()
     {
-        _inputThrustForward = 0f;
-        _inputThrustBack = 0f;
-        _inputThrustLeft = 0f;
-        _inputThrustRight = 0f;
-
-        _inputTurnClockwise = 0f;
-        _inputTurnWiddershins = 0f;
+        System.Array.Clear(_thrusterInputs, 0, _thrusterInputs.Length);
 
         _inputFirePrimary = 0f;
         _inputFireSecondary = 0f;
-
     }
 
 
@@ -429,7 +404,8 @@ public class ShipController : MonoBehaviour
     private void HandleDestroyed(float hullDamage)
     {
         // explode, disable, notify spawn system, etc.
-        Debug.Log("ShipController " + name + " Destroyed  hullDamage: " + hullDamage + " / " + _damageableController.HullIntegrityInitial);
+        
+        //Debug.Log("ShipController " + name + " Destroyed  hullDamage: " + hullDamage + " / " + _damageableController.HullIntegrityInitial);
 
     }
 
@@ -458,5 +434,7 @@ public class ShipController : MonoBehaviour
         _energy -= val;
         return true;
     }
+
+
 
 }
